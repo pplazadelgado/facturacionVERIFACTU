@@ -365,7 +365,6 @@ namespace FacturacionVERIFACTU.API.Migrations
                         .HasColumnName("activo");
 
                     b.Property<string>("Ciudad")
-                        .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)")
                         .HasColumnName("ciudad");
@@ -385,9 +384,13 @@ namespace FacturacionVERIFACTU.API.Migrations
                         .HasColumnType("character varying(100)")
                         .HasColumnName("email");
 
-                    b.Property<DateTime>("FechaAlta")
+                    b.Property<DateTime>("FechaCreacion")
                         .HasColumnType("timestamp with time zone")
-                        .HasColumnName("fecha_alta");
+                        .HasColumnName("fecha_creacion");
+
+                    b.Property<DateTime>("FechaModificacion")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("fecha_modificaion");
 
                     b.Property<string>("NIF")
                         .IsRequired()
@@ -400,6 +403,11 @@ namespace FacturacionVERIFACTU.API.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)")
                         .HasColumnName("nombre");
+
+                    b.Property<string>("Pais")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("pais");
 
                     b.Property<string>("Provincia")
                         .HasMaxLength(50)
@@ -573,9 +581,13 @@ namespace FacturacionVERIFACTU.API.Migrations
                         .HasColumnType("character varying(200)")
                         .HasColumnName("descripcion");
 
-                    b.Property<DateTime>("FechaAlta")
+                    b.Property<DateTime>("FechaCreacion")
                         .HasColumnType("timestamp with time zone")
-                        .HasColumnName("fecha_alta");
+                        .HasColumnName("fecha_creacion");
+
+                    b.Property<DateTime>("FechaModificacion")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("fecha_modificacion");
 
                     b.Property<decimal>("IVA")
                         .HasColumnType("decimal(5,2)")
