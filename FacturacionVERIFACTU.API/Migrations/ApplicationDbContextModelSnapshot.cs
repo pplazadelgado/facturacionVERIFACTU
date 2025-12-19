@@ -431,7 +431,7 @@ namespace FacturacionVERIFACTU.API.Migrations
                     b.ToTable("clientes");
                 });
 
-            modelBuilder.Entity("FacturacionVERIFACTU.API.Data.Entities.LineaPrespuesto", b =>
+            modelBuilder.Entity("FacturacionVERIFACTU.API.Data.Entities.LineaPresupuesto", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -439,6 +439,10 @@ namespace FacturacionVERIFACTU.API.Migrations
                         .HasColumnName("id");
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal>("BaseImponible")
+                        .HasColumnType("decimal(18,2)")
+                        .HasColumnName("base_imponible");
 
                     b.Property<decimal>("Cantidad")
                         .HasColumnType("decimal(18,2)")
@@ -458,9 +462,21 @@ namespace FacturacionVERIFACTU.API.Migrations
                         .HasColumnType("decimal(18,2)")
                         .HasColumnName("importe");
 
+                    b.Property<decimal>("ImporteDescuento")
+                        .HasColumnType("decimal(18,2)")
+                        .HasColumnName("importe_descuento");
+
+                    b.Property<decimal>("ImporteIva")
+                        .HasColumnType("decimal(18,2)")
+                        .HasColumnName("importe_iva");
+
                     b.Property<int>("Orden")
                         .HasColumnType("integer")
                         .HasColumnName("orden");
+
+                    b.Property<decimal>("PorcentajeDescuento")
+                        .HasColumnType("decimal(5,2)")
+                        .HasColumnName("porcentaje_descuento");
 
                     b.Property<decimal>("PrecioUnitario")
                         .HasColumnType("decimal(18,2)")
@@ -500,6 +516,10 @@ namespace FacturacionVERIFACTU.API.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("cliente_id");
 
+                    b.Property<int>("Ejercicio")
+                        .HasColumnType("integer")
+                        .HasColumnName("ejercicio");
+
                     b.Property<string>("Estado")
                         .IsRequired()
                         .HasMaxLength(20)
@@ -509,6 +529,14 @@ namespace FacturacionVERIFACTU.API.Migrations
                     b.Property<DateTime>("Fecha")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("fecha");
+
+                    b.Property<DateTime>("FechaCreacion")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("fecha_creacion");
+
+                    b.Property<DateTime?>("FechaModificacion")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("fecha_modificacion");
 
                     b.Property<DateTime>("FechaValidez")
                         .HasColumnType("timestamp with time zone")
@@ -537,7 +565,7 @@ namespace FacturacionVERIFACTU.API.Migrations
                         .HasColumnName("tenant_id");
 
                     b.Property<decimal>("Total")
-                        .HasColumnType("decimal(28,2)")
+                        .HasColumnType("decimal(18,2)")
                         .HasColumnName("total");
 
                     b.Property<decimal>("TotalIva")
@@ -955,7 +983,7 @@ namespace FacturacionVERIFACTU.API.Migrations
                     b.Navigation("Tenant");
                 });
 
-            modelBuilder.Entity("FacturacionVERIFACTU.API.Data.Entities.LineaPrespuesto", b =>
+            modelBuilder.Entity("FacturacionVERIFACTU.API.Data.Entities.LineaPresupuesto", b =>
                 {
                     b.HasOne("FacturacionVERIFACTU.API.Data.Entities.Presupuesto", "Presupuesto")
                         .WithMany("Lineas")
