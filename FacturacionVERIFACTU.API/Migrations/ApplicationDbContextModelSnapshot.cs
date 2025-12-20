@@ -44,6 +44,10 @@ namespace FacturacionVERIFACTU.API.Migrations
                         .HasColumnType("character varying(200)")
                         .HasColumnName("direccion_entrega");
 
+                    b.Property<int>("Ejercicio")
+                        .HasColumnType("integer")
+                        .HasColumnName("ejercicio");
+
                     b.Property<string>("Estado")
                         .IsRequired()
                         .HasMaxLength(20)
@@ -58,6 +62,10 @@ namespace FacturacionVERIFACTU.API.Migrations
                         .HasColumnType("boolean")
                         .HasColumnName("facturado");
 
+                    b.Property<DateTime>("FechaCreacion")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("fecha_creacion");
+
                     b.Property<DateTime>("FechaEmision")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("fecha_emision");
@@ -65,6 +73,10 @@ namespace FacturacionVERIFACTU.API.Migrations
                     b.Property<DateTime?>("FechaEntrega")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("fecha_entrega");
+
+                    b.Property<DateTime?>("FechaModificacion")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("fecha_modificacion");
 
                     b.Property<string>("Numero")
                         .IsRequired()
@@ -130,6 +142,10 @@ namespace FacturacionVERIFACTU.API.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("cliente_id");
 
+                    b.Property<int>("Ejercicio")
+                        .HasColumnType("integer")
+                        .HasColumnName("ejercicio");
+
                     b.Property<bool>("EnviadaVERIFACTU")
                         .HasColumnType("boolean")
                         .HasColumnName("enviada_verifactu");
@@ -164,10 +180,19 @@ namespace FacturacionVERIFACTU.API.Migrations
                         .HasColumnType("character varying(50)")
                         .HasColumnName("numero");
 
+                    b.Property<string>("NumeroFacturaRectificada")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("numero_factura_rectificada");
+
                     b.Property<string>("Observaciones")
                         .HasMaxLength(500)
                         .HasColumnType("character varying(500)")
                         .HasColumnName("observaciones");
+
+                    b.Property<byte[]>("QRVerifactu")
+                        .HasColumnType("bytea")
+                        .HasColumnName("qr_verifactu");
 
                     b.Property<int>("SerieId")
                         .HasColumnType("integer")
@@ -177,6 +202,16 @@ namespace FacturacionVERIFACTU.API.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("tenant_id");
 
+                    b.Property<string>("TipoFacturaVERIFACTU")
+                        .HasMaxLength(2)
+                        .HasColumnType("character varying(2)")
+                        .HasColumnName("tipo_factura_verifactu");
+
+                    b.Property<string>("TipoRectificacion")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("tipo_rectificacion");
+
                     b.Property<decimal>("Total")
                         .HasColumnType("decimal(18,2)")
                         .HasColumnName("total");
@@ -184,6 +219,11 @@ namespace FacturacionVERIFACTU.API.Migrations
                     b.Property<decimal>("TotalIVA")
                         .HasColumnType("decimal(18,2)")
                         .HasColumnName("total_iva");
+
+                    b.Property<string>("UrlVERIFACTU")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("url_verifactu");
 
                     b.HasKey("Id");
 
@@ -210,6 +250,10 @@ namespace FacturacionVERIFACTU.API.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("albaran_id");
 
+                    b.Property<decimal>("BaseImponible")
+                        .HasColumnType("decimal(18,2)")
+                        .HasColumnName("base_imponible");
+
                     b.Property<decimal>("Cantidad")
                         .HasColumnType("decimal(18,2)")
                         .HasColumnName("cantidad");
@@ -228,9 +272,21 @@ namespace FacturacionVERIFACTU.API.Migrations
                         .HasColumnType("decimal(18,2)")
                         .HasColumnName("importe");
 
+                    b.Property<decimal>("ImporteDescuento")
+                        .HasColumnType("decimal(18,2)")
+                        .HasColumnName("importe_descuento");
+
+                    b.Property<decimal>("ImporteIva")
+                        .HasColumnType("decimal(18,2)")
+                        .HasColumnName("importe_iva");
+
                     b.Property<int>("Orden")
                         .HasColumnType("integer")
                         .HasColumnName("orden");
+
+                    b.Property<decimal>("PorcentajeDescuento")
+                        .HasColumnType("decimal(5,2)")
+                        .HasColumnName("porcentaje_descuento");
 
                     b.Property<decimal>("PrecioUnitario")
                         .HasColumnType("decimal(18,2)")
@@ -557,9 +613,6 @@ namespace FacturacionVERIFACTU.API.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("serie_id");
 
-                    b.Property<int?>("SerieNumeracionId")
-                        .HasColumnType("integer");
-
                     b.Property<int>("TenantId")
                         .HasColumnType("integer")
                         .HasColumnName("tenant_id");
@@ -576,7 +629,7 @@ namespace FacturacionVERIFACTU.API.Migrations
 
                     b.HasIndex("ClienteId");
 
-                    b.HasIndex("SerieNumeracionId");
+                    b.HasIndex("SerieId");
 
                     b.HasIndex("TenantId", "Numero")
                         .IsUnique();
@@ -1009,9 +1062,11 @@ namespace FacturacionVERIFACTU.API.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("FacturacionVERIFACTU.API.Data.Entities.SerieNumeracion", null)
+                    b.HasOne("FacturacionVERIFACTU.API.Data.Entities.SerieNumeracion", "Serie")
                         .WithMany("Presupuestos")
-                        .HasForeignKey("SerieNumeracionId");
+                        .HasForeignKey("SerieId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
                     b.HasOne("FacturacionVERIFACTU.API.Data.Entities.Tenant", "Tenant")
                         .WithMany()
@@ -1020,6 +1075,8 @@ namespace FacturacionVERIFACTU.API.Migrations
                         .IsRequired();
 
                     b.Navigation("Cliente");
+
+                    b.Navigation("Serie");
 
                     b.Navigation("Tenant");
                 });
