@@ -28,6 +28,11 @@ namespace FacturacionVERIFACTU.API.Data.Entities
         [Column("nif")]
         public string NIF { get; set; } = string.Empty;
 
+        [Required]
+        [MaxLength(50)]
+        [Column("schema")] // ⬅️ ESTA PROPIEDAD DEBE EXISTIR
+        public string Schema { get; set; } = string.Empty;
+
         [MaxLength(200)]
         [Column("direccion")]
         public string? Direccion { get; set; }
@@ -65,6 +70,43 @@ namespace FacturacionVERIFACTU.API.Data.Entities
             get => FechaAlta;
             set => FechaAlta = value;
         }
+
+        // ============================================
+        // DATOS ADICIONALES PARA PDFs
+        // ============================================
+
+        // Logo de la empresa (bytes de la imagen PNG/JPG)
+        [Column("logo")]
+        public byte[]? Logo { get; set; }
+
+        // DATOS REGISTRO MERCANTIL (obligatorios en facturas)
+        [MaxLength(200)]
+        [Column("registro_mercantil")]
+        public string? RegistroMercantil { get; set; } // Ej: "Registro Mercantil de Madrid"
+
+        [MaxLength(50)]
+        [Column("tomo")]
+        public string? Tomo { get; set; }
+
+        [MaxLength(50)]
+        [Column("libro")]
+        public string? Libro { get; set; }
+
+        [MaxLength(50)]
+        [Column("folio")]
+        public string? Folio { get; set; }
+
+        [MaxLength(50)]
+        [Column("seccion")]
+        public string? Seccion { get; set; }
+
+        [MaxLength(50)]
+        [Column("hoja")]
+        public string? Hoja { get; set; }
+
+        [MaxLength(50)]
+        [Column("inscripcion")]
+        public string? Inscripcion { get; set; }
 
         // Relaciones
         public ICollection<Usuario> Usuarios { get; set; } = new List<Usuario>();

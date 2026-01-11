@@ -14,6 +14,12 @@
         public string? Pais { get; set; } = "España";
         public string? Email {  get; set; }
         public string? Telefono {  get; set; }
+
+        // ⭐ CONFIGURACIÓN FISCAL (opcional)
+        public bool RegimenRecargoEquivalencia { get; set; } = false;
+        public decimal PorcentajeRetencionDefecto { get; set; } = 0;
+        public string TipoCliente { get; set; } = "B2B";
+        public string? NotasFiscales { get; set; }
     }
 
     ///<summary>
@@ -50,6 +56,11 @@
         public string? Telefono { get; set; }
         public DateTime FechaCreaccion { get; set; }
         public DateTime FechaModificacion { get; set; }
+
+        public bool RegimenRecargoEquivalencia { get; set; } = false;
+        public decimal PorcentajeRetencionDefecto { get; set; } = 0;
+        public string TipoCliente { get; set; } = "B2B";
+        public string? NotasFiscales { get; set; }
     }
 
 }

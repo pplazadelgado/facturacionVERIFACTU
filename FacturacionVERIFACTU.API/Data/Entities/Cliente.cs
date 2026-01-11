@@ -62,6 +62,23 @@ namespace FacturacionVERIFACTU.API.Data.Entities
         [Column("fecha_modificaion")]
         public DateTime FechaModificacion { get; set; } = DateTime.UtcNow;
 
+        // ⭐ RÉGIMEN FISCAL DEL CLIENTE
+        [Column("regimen_recargo_equivalencia")]
+        public bool RegimenRecargoEquivalencia { get; set; } = false;
+
+        [Column("porcentaje_retencion_defecto", TypeName = "decimal(5,2)")]
+        public decimal? PorcentajeRetencionDefecto { get; set; } = 0;
+
+        [Column("tipo_cliente")]
+        [MaxLength(20)]
+        public string TipoCliente { get; set; } = "B2B"; // B2B, B2C, Profesional, Minorista
+
+        [Column("notas_fiscales")]
+        [MaxLength(500)]
+        public string? NotasFiscales { get; set; }
+
+
+
         //Relaciones
         [ForeignKey("TenantId")]
         public Tenant Tenant { get; set; } = null;

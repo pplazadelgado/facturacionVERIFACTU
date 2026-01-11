@@ -35,6 +35,9 @@ namespace API.Data.Entities
         [Column("iva", TypeName = "decimal(5,2)")]
         public decimal IVA { get; set; }
 
+        [Column("recargo_equivalencia", TypeName = "decimal(5,2)")]
+        public decimal RecargoEquivalencia { get; set; } = 0;
+
         [Column("importe", TypeName = "decimal(18,2)")]
         public decimal Importe { get; set; }
 
@@ -49,6 +52,16 @@ namespace API.Data.Entities
 
         [Column("importe_iva", TypeName = "decimal(18,2)")]
         public decimal ImporteIva { get; set; } = 0;
+
+        // Propiedades calculadas
+        [NotMapped]
+        public decimal CuotaIVA => Math.Round(Importe * IVA / 100, 2);
+
+        [NotMapped]
+        public decimal CuotaRecargo => Math.Round(Importe * RecargoEquivalencia / 100, 2);
+
+        [NotMapped]
+        public decimal TotalLinea => Importe + CuotaIVA + CuotaRecargo;
 
         // Relaciones
         [ForeignKey("AlbaranId")]

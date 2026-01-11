@@ -77,7 +77,7 @@ namespace FacturacionVERIFACTU.API.Controllers
                 await _context.SaveChangesAsync();
 
                 //3.Generar tokens
-                var accessToken = _jwtService.GenerateAccessToken(
+                var accessToken = await _jwtService.GenerateAccessToken(
                     usuario.Id,
                     usuario.Email,
                     tenant.Id,
@@ -152,7 +152,7 @@ namespace FacturacionVERIFACTU.API.Controllers
             }
 
             // Generar tokens
-            var accessToken = _jwtService.GenerateAccessToken(
+            var accessToken = await _jwtService.GenerateAccessToken(
                 usuario.Id,
                 usuario.Email,
                 usuario.TenantId,
@@ -230,14 +230,14 @@ namespace FacturacionVERIFACTU.API.Controllers
             }
 
             // Generar nuevos tokens
-            var newAccessToken = _jwtService.GenerateAccessToken(
+            var newAccessToken = await _jwtService.GenerateAccessToken(
                 usuario.Id,
                 usuario.Email,
                 usuario.TenantId,
                 usuario.Role
             );
 
-            var newRefreshToken = _jwtService.GenerateRefreshToken();
+            var newRefreshToken =  _jwtService.GenerateRefreshToken();
 
             // Revocar token anterior
             tokenEntity.Revoked = true;

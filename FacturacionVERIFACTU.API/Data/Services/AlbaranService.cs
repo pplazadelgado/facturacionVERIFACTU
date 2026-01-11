@@ -1,10 +1,8 @@
 ﻿using API.Data.Entities;
-using FacturacionVERIFACTU.API.Data;
-using FacturacionVERIFACTU.API.Data.Services;
 using FacturacionVERIFACTU.API.DTOs;
-using Microsoft.AspNetCore.Mvc.TagHelpers.Cache;
 using Microsoft.EntityFrameworkCore;
-using System.Reflection;
+using FacturacionVERIFACTU.API.Data.Services;
+
 
 namespace FacturacionVERIFACTU.API.Data.Services
 {
@@ -35,9 +33,10 @@ namespace FacturacionVERIFACTU.API.Data.Services
         public async Task<AlbaranResponseDto> CrearAlbaranAsync(int tenantId, AlbaranCreateDto dto)
         {
             //Validar si el cliente exite
-            var clienteExiste = await _context.Clientes
-                .AnyAsync(c => c.Id == dto.ClienteId && c.TenantId == tenantId);
-            if (!clienteExiste)
+            var cliente = await _context.Clientes
+        .FirstOrDefaultAsync(c => c.Id == dto.ClienteId && c.TenantId == tenantId);
+
+            if (cliente == null)
                 throw new InvalidOperationException($"Cliente {dto.ClienteId} no encontrado");
 
             //Validar serie
@@ -70,24 +69,45 @@ namespace FacturacionVERIFACTU.API.Data.Services
 
             //Agregar lineas
             int orden = 1;
-            foreach(var lineaDto in dto.Lineas)
+            foreach (var lineaDto in dto.Lineas)
             {
+                decimal iva = lineaDto.IVA ?? 21m;
+                decimal? recargo = 0;
+
+                if (lineaDto.ProductoId.HasValue)
+                {
+                    var producto = await _context.Productos.FindAsync(lineaDto.ProductoId.Value);
+                    if (producto != null)
+                    {
+                        iva = lineaDto.IVA ?? producto.IVADefecto;
+
+                        if (cliente.RegimenRecargoEquivalencia)
+                        {
+                            recargo = lineaDto.RecargoEquivalencia
+                                ?? producto.RecargoEquivalenciaDefecto;
+                        }
+                    }
+                }
+                else if (cliente.RegimenRecargoEquivalencia)
+                {
+                    recargo = FiscalConfiguracionService.CalcularRecargoEquivalencia(iva);
+                }
+
                 var linea = new LineaAlbaran
                 {
                     Orden = orden++,
                     Descripcion = lineaDto.Descripcion,
                     Cantidad = lineaDto.Cantidad,
                     PrecioUnitario = lineaDto.PrecioUnitario,
-                    PorcentajeDescuento = lineaDto.PorcentajeDescuento,
-                    IVA = lineaDto.IVA,
+                    IVA = iva,
+                    RecargoEquivalencia = recargo ?? 0m, // ⭐ APLICADO
                     ProductoId = lineaDto.ProductoId,
+                    Importe = Math.Round(lineaDto.Cantidad * lineaDto.PrecioUnitario, 2)
                 };
 
-                CalcularLinea(linea);
                 albaran.Lineas.Add(linea);
             }
 
-            //Calcular totales
             CalcularTotalesAlbaran(albaran);
 
             _context.Albaranes.Add(albaran);
@@ -161,7 +181,7 @@ namespace FacturacionVERIFACTU.API.Data.Services
                         lineaExistente.Cantidad = lineaDto.Cantidad;
                         lineaExistente.PrecioUnitario = lineaDto.PrecioUnitario;
                         lineaExistente.PorcentajeDescuento = lineaDto.PorcentajeDescuento;
-                        lineaExistente.IVA = lineaDto.IVA;
+                        lineaExistente.IVA = lineaDto.IVA ?? lineaExistente.IVA;
                         lineaExistente.ProductoId = lineaDto.ProductoId;
 
                         CalcularLinea(lineaExistente);
@@ -178,7 +198,7 @@ namespace FacturacionVERIFACTU.API.Data.Services
                         Cantidad = lineaDto.Cantidad,
                         PrecioUnitario = lineaDto.PrecioUnitario,
                         PorcentajeDescuento=lineaDto.PorcentajeDescuento,
-                        IVA = lineaDto.IVA,
+                        IVA = lineaDto.IVA ?? 21m,
                         ProductoId= lineaDto.ProductoId
                     };
 
@@ -386,9 +406,16 @@ namespace FacturacionVERIFACTU.API.Data.Services
 
         private void CalcularTotalesAlbaran(Albaran albaran)
         {
-            albaran.BaseImponible = albaran.Lineas.Sum(l => l.BaseImponible);
-            albaran.TotalIVA = albaran.Lineas.Sum(l => l.ImporteIva);
-            albaran.Total = albaran.Lineas.Sum(l => l.Importe);
+            albaran.BaseImponible = albaran.Lineas.Sum(l => l.Importe);
+
+            albaran.TotalIVA = Math.Round(
+                albaran.Lineas.Sum(l => l.Importe * l.IVA / 100), 2);
+
+            albaran.TotalRecargo = Math.Round(
+                albaran.Lineas.Sum(l => l.Importe * l.RecargoEquivalencia / 100), 2);
+
+            // Los albaranes NO tienen retención
+            albaran.Total = albaran.BaseImponible + albaran.TotalIVA + albaran.TotalRecargo;
         }
 
         private void ValidarTransicionEstado(string estadoActual, string nuevoEstado)

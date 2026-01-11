@@ -46,6 +46,9 @@ namespace FacturacionVERIFACTU.API.Data.Entities
         [Column("iva", TypeName = "decimal(5,2)")]
         public decimal IVA { get; set; }
 
+        [Column("recargo_equivalencia", TypeName = "decimal(5,2)")]
+        public decimal RecargoEquivalencia { get; set; } = 0;
+
         // IMPORTE IVA (calculado)
         [Column("importe_iva", TypeName = "decimal(18,2)")]
         public decimal ImporteIva { get; set; } = 0;
@@ -53,6 +56,16 @@ namespace FacturacionVERIFACTU.API.Data.Entities
         // IMPORTE TOTAL (ya lo tenías - base + IVA)
         [Column("importe", TypeName = "decimal(18,2)")]
         public decimal Importe { get; set; }
+
+        // Propiedades calculadas
+        [NotMapped]
+        public decimal CuotaIVA => Math.Round(Importe * IVA / 100, 2);
+
+        [NotMapped]
+        public decimal CuotaRecargo => Math.Round(Importe * RecargoEquivalencia / 100, 2);
+
+        [NotMapped]
+        public decimal TotalLinea => Importe + CuotaIVA + CuotaRecargo;
 
         //Relaciones
         [ForeignKey("PresupuestoId")]

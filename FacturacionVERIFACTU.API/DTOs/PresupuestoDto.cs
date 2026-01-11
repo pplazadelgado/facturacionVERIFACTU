@@ -20,6 +20,8 @@ namespace FacturacionVERIFACTU.API.DTOs
         [StringLength(500)]
         public string? Observaciones { get; set; }
 
+        public decimal? PorcentajeRetencion { get; set; } // ⭐ NUEVO (opcional)
+
         [Required]
         public List<LineaPresupuestoDto> Lineas { get; set; } = new();
     }
@@ -38,6 +40,8 @@ namespace FacturacionVERIFACTU.API.DTOs
 
         [StringLength(500)]
         public string? Observaciones { get; set; }
+
+        public decimal? PorcentajeRetencion { get; set; }
 
         [Required]
         public List<LineaPresupuestoDto> Lineas { get; set; } = new();
@@ -63,6 +67,11 @@ namespace FacturacionVERIFACTU.API.DTOs
         public decimal TotalIVA { get; set; }
         public decimal Total { get; set; }
         public string? Observaciones { get; set; }
+
+        public decimal TotalRecargo { get; set; } // ⭐ NUEVO
+        public decimal PorcentajeRetencion { get; set; } // ⭐ NUEVO
+        public decimal CuotaRetencion { get; set; } // ⭐ NUEVO
+        public decimal TotalConRetencion { get; set; } // ⭐ NUEVO (calculado)
         public List<LineaPresupuestoResponseDto> Lineas { get; set; } = new();
         public DateTime FechaCreacion { get; set; }
         public DateTime? FechaModificacion { get; set; }
@@ -90,9 +99,9 @@ namespace FacturacionVERIFACTU.API.DTOs
         [Range(0, 100)]
         public decimal PorcentajeDescuento { get; set; } = 0;
 
-        [Required]
         [Range(0, 100)]
-        public decimal PorcentajeIVA { get; set; } = 21;
+        public decimal? IVA { get; set; }
+        public decimal? RecargoEquivalencia { get; set; } // ⭐ NUEVO (opcional)
 
         public int? ArticuloId { get; set; }
     }
@@ -110,7 +119,7 @@ namespace FacturacionVERIFACTU.API.DTOs
         public decimal PorcentajeDescuento { get; set; }
         public decimal ImporteDescuento { get; set; }
         public decimal BaseImponible { get; set; }
-        public decimal PorcentajeIVA { get; set; }
+        public decimal IVA { get; set; }
         public decimal ImporteIVA { get; set; }
         public decimal Total { get; set; }
         public int? ArticuloId { get; set; }

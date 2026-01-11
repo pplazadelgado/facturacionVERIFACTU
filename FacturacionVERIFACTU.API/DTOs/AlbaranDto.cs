@@ -76,6 +76,9 @@ namespace FacturacionVERIFACTU.API.DTOs
         public string? Observaciones { get; set; }
         public bool Facturado { get; set; }
         public int? FacturaId { get; set; }
+
+        public decimal TotalRecargo { get; set; } // ⭐ NUEVO
+
         public List<LineaAlbaranResponseDto> Lineas { get; set; } = new();
         public DateTime FechaCreacion { get; set; }
         public DateTime? FechaModificacion { get; set; }
@@ -103,9 +106,10 @@ namespace FacturacionVERIFACTU.API.DTOs
         [Range(0, 100)]
         public decimal PorcentajeDescuento { get; set; } = 0;
 
-        [Required]
         [Range(0, 100)]
-        public decimal IVA { get; set; } = 21;
+        public decimal? IVA { get; set; }
+
+        public decimal? RecargoEquivalencia { get; set; } // ⭐ NUEVO (opcional)
 
         public int? ProductoId { get; set; }
     }

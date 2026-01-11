@@ -35,67 +35,90 @@ namespace FacturacionVERIFACTU.API.Data.Services
 
         public async Task<PresupuestoResponseDto> CrearPresupuestoAsync(int tenantId, PresupuestoCreateDto dto)
         {
-            //Validar cliente existe y pertenece al tenant
-            var clienteExiste = await _context.Clientes
-                .AnyAsync(c=>c.Id == dto.ClienteId && c.TenantId == tenantId);
+            // Cargar cliente con configuración fiscal
+            var cliente = await _context.Clientes
+                .FirstOrDefaultAsync(c => c.Id == dto.ClienteId && c.TenantId == tenantId);
 
-            if (!clienteExiste)
-            {
-                throw new InvalidOperationException($"Cliente {dto.ClienteId} no encontrado");
-            }
+            if (cliente == null)
+                throw new InvalidOperationException("Cliente no encontrado");
 
-            //Obtener siguiente numero
-            var ejercicio = dto.Fecha?.Year ?? DateTime.UtcNow.Year;
+            // ... validaciones de productos (igual que factura) ...
 
-            // Obtener el código de la serie desde la BD
+            // Validar serie
             var serie = await _context.SeriesNumeracion
                 .FirstOrDefaultAsync(s => s.Id == dto.SerieId && s.TenantId == tenantId);
 
             if (serie == null)
-            {
                 throw new InvalidOperationException($"Serie {dto.SerieId} no encontrada");
-            }
 
             // Obtener siguiente número
+            var ejercicio = dto.Fecha?.Year ?? DateTime.UtcNow.Year;
             var (numeroCompleto, numero) = await _numeracionService
-                .ObtenerSiguienteNumeroAsync(tenantId, serie.Codigo, ejercicio);
+                .ObtenerSiguienteNumeroAsync(tenantId, serie.Codigo, ejercicio, "PRESUPUESTO");
 
-            // Crear presupuesto
+            // ⭐ APLICAR RETENCIÓN DEL CLIENTE
+            var porcentajeRetencion = dto.PorcentajeRetencion
+                ?? cliente.PorcentajeRetencionDefecto;
+
             var presupuesto = new Presupuesto
             {
                 TenantId = tenantId,
                 ClienteId = dto.ClienteId,
                 SerieId = dto.SerieId,
-                Numero = numeroCompleto,     // "P2024-001"
-                Ejercicio = ejercicio,        // 2024
-                Fecha = (dto.Fecha ?? DateTime.UtcNow).ToUniversalTime(),
-                FechaValidez = (dto.FechaValidez ?? DateTime.UtcNow.AddDays(30)).ToUniversalTime(),
+                Numero = numeroCompleto,
+                Ejercicio = ejercicio,
+                Fecha = dto.Fecha ?? DateTime.UtcNow,
+                FechaValidez = dto.FechaValidez ?? DateTime.UtcNow.AddDays(15),
                 Estado = "Borrador",
                 Observaciones = dto.Observaciones,
+                PorcentajeRetencion = porcentajeRetencion, // ⭐ DESDE CLIENTE
                 FechaCreacion = DateTime.UtcNow
             };
 
-            //Agregar lineas
+            // ⭐ AGREGAR LÍNEAS CON CONFIGURACIÓN AUTOMÁTICA
             int orden = 1;
-            foreach(var lineaDto in dto.Lineas)
+            foreach (var lineaDto in dto.Lineas)
             {
+                decimal iva = lineaDto.IVA ?? 21m;
+                decimal? recargo = 0;
+
+                if (lineaDto.ArticuloId.HasValue)
+                {
+                    var producto = await _context.Productos.FindAsync(lineaDto.ArticuloId.Value);
+                    if (producto != null)
+                    {
+                        iva = lineaDto.IVA ?? producto.IVADefecto;
+
+                        if (cliente.RegimenRecargoEquivalencia)
+                        {
+                            recargo = lineaDto.RecargoEquivalencia
+                                ?? producto.RecargoEquivalenciaDefecto;
+                        }
+                    }
+                }
+                else if (cliente.RegimenRecargoEquivalencia)
+                {
+                    recargo = lineaDto.RecargoEquivalencia
+                        ?? FiscalConfiguracionService.CalcularRecargoEquivalencia(iva);
+                }
+
                 var linea = new LineaPresupuesto
                 {
                     Orden = orden++,
                     Descripcion = lineaDto.Descripcion,
                     Cantidad = lineaDto.Cantidad,
                     PrecioUnitario = lineaDto.PrecioUnitario,
-                    PorcentajeDescuento = lineaDto.PorcentajeDescuento,
-                    IVA = lineaDto.PorcentajeIVA,
-                    ProductoId = lineaDto.ArticuloId
+                    IVA = iva,
+                    RecargoEquivalencia = recargo ?? 0m, // ⭐ APLICADO
+                    ProductoId = lineaDto.ArticuloId,
+                    Importe = Math.Round(lineaDto.Cantidad * lineaDto.PrecioUnitario, 2)
                 };
 
-                CalcularLinea(linea);
                 presupuesto.Lineas.Add(linea);
             }
 
-            //Calcular totales
             CalcularTotalesPrespuesto(presupuesto);
+
 
             _context.Presupuestos.Add(presupuesto);
             await _context.SaveChangesAsync();
@@ -108,106 +131,166 @@ namespace FacturacionVERIFACTU.API.Data.Services
         }
 
 
+        // API/Services/PresupuestoService.cs - ActualizarPresupuestoAsync
+
         public async Task<PresupuestoResponseDto> ActualizarPresupuestoAsync(
-            int tenantId,
-            int id,
-            PresupuestoUpdateDto dto)
+            int tenantId, int id, PresupuestoUpdateDto dto)
         {
             var presupuesto = await _context.Presupuestos
-                .Include(p=>p.Lineas)
-                .FirstOrDefaultAsync(p=> p.Id == id && p.TenantId == tenantId);
+                .Include(p => p.Lineas)
+                .Include(p => p.Cliente) // ⭐ INCLUIR CLIENTE
+                .FirstOrDefaultAsync(p => p.Id == id && p.TenantId == tenantId);
 
-            if(presupuesto == null)
+            if (presupuesto == null)
+                throw new InvalidOperationException("Presupuesto no encontrado");
+
+            // Validaciones de estado
+            if (presupuesto.Estado == "Aceptado")
+                throw new InvalidOperationException("No se puede modificar un presupuesto aceptado");
+
+            if (presupuesto.Estado == "Rechazado")
+                throw new InvalidOperationException("No se puede modificar un presupuesto rechazado");
+
+            // ⭐ SI CAMBIÓ EL CLIENTE, RECARGAR CONFIGURACIÓN FISCAL
+            Cliente clienteActual = presupuesto.Cliente;
+
+            if (dto.ClienteId != presupuesto.ClienteId)
             {
-                throw new InvalidOperationException($"Prespuesto {id} no encontrado");
+                clienteActual = await _context.Clientes
+                    .FirstOrDefaultAsync(c => c.Id == dto.ClienteId && c.TenantId == tenantId);
+
+                if (clienteActual == null)
+                    throw new InvalidOperationException("Cliente no encontrado");
+
+                presupuesto.ClienteId = dto.ClienteId;
+
+                // ⭐ RECALCULAR RETENCIÓN
+                presupuesto.PorcentajeRetencion = dto.PorcentajeRetencion
+                    ?? clienteActual.PorcentajeRetencionDefecto;
+            }
+            else if (dto.PorcentajeRetencion.HasValue)
+            {
+                presupuesto.PorcentajeRetencion = dto.PorcentajeRetencion.Value;
             }
 
-            //Solo se pueden editar prespuestos en estado Borrador
-            if (presupuesto.Estado != "Borrador")
+            // Validar productos
+            var lineasProductoIds = dto.Lineas
+                .Where(l => l.ArticuloId.HasValue)
+                .Select(l => l.ArticuloId.Value)
+                .Distinct()
+                .ToList();
+
+            Dictionary<int, Producto> productosDict = new();
+
+            if (lineasProductoIds.Any())
             {
-                throw new InvalidOperationException($"No se puede modificar un presupuesto en estado {presupuesto.Estado}");
+                var productos = await _context.Productos
+                    .Where(p => p.TenantId == tenantId && lineasProductoIds.Contains(p.Id))
+                    .ToListAsync();
+
+                if (productos.Count != lineasProductoIds.Count)
+                {
+                    var idFaltante = lineasProductoIds.First(id => !productos.Any(p => p.Id == id));
+                    throw new InvalidOperationException($"Producto {idFaltante} no encontrado");
+                }
+
+                productosDict = productos.ToDictionary(p => p.Id);
             }
 
-            //Validar cliente
-            var clienteExite = await _context.Clientes
-                .AnyAsync(c=> c.Id == dto.ClienteId && c.TenantId == tenantId);
-
-            if (!clienteExite)
-            {
-                throw new InvalidOperationException($"Cliente {dto.ClienteId} no encontrado");
-            }
-
-            //Actualizar datos
-            presupuesto.ClienteId = dto.ClienteId;
-            presupuesto.Fecha = (dto.FechaEmision ?? presupuesto.Fecha).ToUniversalTime();
-            presupuesto.FechaValidez = (dto.FechaValidez ?? presupuesto.FechaValidez).ToUniversalTime();
+            // Actualizar datos básicos
+            presupuesto.FechaCreacion = dto.FechaEmision ?? presupuesto.FechaCreacion;
+            presupuesto.FechaValidez = dto.FechaValidez ?? presupuesto.FechaValidez;
             presupuesto.Observaciones = dto.Observaciones;
-            presupuesto.FechaModificacion = DateTime.UtcNow;
 
-            //Obtener ids de las lineas
+            // Eliminar líneas antiguas
             var lineasDtoIds = dto.Lineas
                 .Where(l => l.Id.HasValue)
                 .Select(l => l.Id.Value)
                 .ToList();
 
-            //Eliminar las lineas que ya no existen en la base de datos
             var lineasAEliminar = presupuesto.Lineas
                 .Where(l => !lineasDtoIds.Contains(l.Id))
                 .ToList();
 
-            foreach ( var lineaAEliminar in lineasAEliminar)
+            foreach (var linea in lineasAEliminar)
             {
-                presupuesto.Lineas.Remove(lineaAEliminar);
-                _context.LineasPresupuesto.Remove(lineaAEliminar);
+                _context.LineasPresupuesto.Remove(linea);
             }
 
-            //Actualiar o crear lineas
+            // Actualizar/Agregar líneas
             int orden = 1;
-            foreach(var lineaDto in dto.Lineas)
+            foreach (var lineaDto in dto.Lineas)
             {
+                decimal iva = lineaDto.IVA ?? 21m;
+                decimal? recargo = 0;
+
+                // ⭐ APLICAR CONFIGURACIÓN FISCAL DEL PRODUCTO
+                if (lineaDto.ArticuloId.HasValue && productosDict.ContainsKey(lineaDto.ArticuloId.Value))
+                {
+                    var producto = productosDict[lineaDto.ArticuloId.Value];
+
+                    if (!lineaDto.IVA.HasValue || lineaDto.IVA == 0)
+                    {
+                        iva = producto.IVADefecto;
+                    }
+
+                    if (clienteActual.RegimenRecargoEquivalencia)
+                    {
+                        recargo = lineaDto.RecargoEquivalencia
+                            ?? producto.RecargoEquivalenciaDefecto;
+                    }
+                }
+                else if (clienteActual.RegimenRecargoEquivalencia)
+                {
+                    recargo = lineaDto.RecargoEquivalencia
+                        ?? FiscalConfiguracionService.CalcularRecargoEquivalencia(iva);
+                }
+
                 if (lineaDto.Id.HasValue && lineaDto.Id.Value > 0)
                 {
-                    //Actualizar lina existente
+                    // Actualizar existente
                     var lineaExistente = presupuesto.Lineas
                         .FirstOrDefault(l => l.Id == lineaDto.Id.Value);
+
                     if (lineaExistente != null)
                     {
                         lineaExistente.Orden = orden++;
                         lineaExistente.Descripcion = lineaDto.Descripcion;
                         lineaExistente.Cantidad = lineaDto.Cantidad;
                         lineaExistente.PrecioUnitario = lineaDto.PrecioUnitario;
-                        lineaExistente.PorcentajeDescuento = lineaDto.PorcentajeDescuento;
-                        lineaExistente.IVA = lineaDto.PorcentajeIVA;
+                        lineaExistente.IVA = iva;                          // ⭐ RECALCULADO
+                        lineaExistente.RecargoEquivalencia = recargo ?? 0m;       // ⭐ RECALCULADO
                         lineaExistente.ProductoId = lineaDto.ArticuloId;
-
-                        CalcularLinea(lineaExistente);
+                        lineaExistente.Importe = Math.Round(lineaDto.Cantidad * lineaDto.PrecioUnitario, 2);
                     }
                 }
                 else
                 {
-                    //Crear linea nueva
+                    // Crear nueva
                     var lineaNueva = new LineaPresupuesto
                     {
                         PresupuestoId = presupuesto.Id,
                         Orden = orden++,
                         Descripcion = lineaDto.Descripcion,
                         Cantidad = lineaDto.Cantidad,
-                        PrecioUnitario  = lineaDto.PrecioUnitario,
-                        PorcentajeDescuento = lineaDto.PorcentajeDescuento,
-                        IVA= lineaDto.PorcentajeIVA,
-                        ProductoId = lineaDto.ArticuloId
+                        PrecioUnitario = lineaDto.PrecioUnitario,
+                        IVA = iva,                                  // ⭐ CALCULADO
+                        RecargoEquivalencia = recargo ??0m,              // ⭐ CALCULADO
+                        ProductoId = lineaDto.ArticuloId,
+                        Importe = Math.Round(lineaDto.Cantidad * lineaDto.PrecioUnitario, 2)
                     };
-                    CalcularLinea(lineaNueva);
+
                     presupuesto.Lineas.Add(lineaNueva);
                 }
             }
 
-            //Recalcular totales
+            // Recalcular totales
             CalcularTotalesPrespuesto(presupuesto);
 
             await _context.SaveChangesAsync();
 
-            _logger.LogInformation("Actualizacion presupuesto {NumeroPresupuesto} para tenant {TenantId}", presupuesto.Numero, tenantId);
+            _logger.LogInformation("Actualizado presupuesto {Numero} para tenant {TenantId}",
+                presupuesto.Numero, tenantId);
 
             return await MapearAResponseDto(presupuesto);
         }
@@ -333,9 +416,14 @@ namespace FacturacionVERIFACTU.API.Data.Services
         /// </summary>
         private void CalcularTotalesPrespuesto(Presupuesto presupuesto)
         {
-            presupuesto.BaseImponible = presupuesto.Lineas.Sum(l => l.BaseImponible);
-            presupuesto.TotalIva = presupuesto.Lineas.Sum(l => l.ImporteIva);
-            presupuesto.Total = presupuesto.Lineas.Sum(l => l.Importe);
+            presupuesto.BaseImponible = presupuesto.Lineas.Sum(l => l.Importe);
+            presupuesto.TotalIva = Math.Round(presupuesto.Lineas.Sum(l => l.Importe * l.IVA / 100), 2);
+            presupuesto.TotalRecargo = Math.Round(presupuesto.Lineas.Sum(l => l.Importe * l.RecargoEquivalencia / 100), 2);
+            presupuesto.CuotaRetencion = Math.Round(presupuesto.BaseImponible * presupuesto.PorcentajeRetencion ?? 0 / 100, 2);
+            presupuesto.Total = presupuesto.BaseImponible
+                + presupuesto.TotalIva
+                + presupuesto.TotalRecargo ?? 0
+                - presupuesto.CuotaRetencion ?? 0;
         }
 
         /// <summary>
@@ -401,7 +489,7 @@ namespace FacturacionVERIFACTU.API.Data.Services
                     PorcentajeDescuento = l.PorcentajeDescuento,
                     ImporteDescuento = l.ImporteDescuento,
                     BaseImponible = l.BaseImponible,
-                    PorcentajeIVA = l.IVA,
+                    IVA = l.IVA,
                     ImporteIVA = l.ImporteIva,
                     Total = l.Importe,
                     ArticuloId = l.ProductoId

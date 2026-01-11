@@ -7,6 +7,7 @@
         {
             int? GetTenantId();
             void SetTenantId(int tenantId);
+            string? GetTenantSchema();
         }
     }
 

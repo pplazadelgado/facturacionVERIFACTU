@@ -517,9 +517,9 @@ namespace FacturacionVERIFACTU.API.Migrations
                 column: "cliente_id");
 
             migrationBuilder.CreateIndex(
-                name: "IX_presupuestos_SerieNumeracionId",
+                name: "IX_presupuestos_serie_id",
                 table: "presupuestos",
-                column: "SerieNumeracionId");
+                column: "serie_id");
 
             migrationBuilder.CreateIndex(
                 name: "IX_presupuestos_tenant_id_numero",

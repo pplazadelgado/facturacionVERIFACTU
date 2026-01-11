@@ -3,6 +3,9 @@ using FacturacionVERIFACTU.API.Data.Services;
 using FacturacionVERIFACTU.API.Data.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using FacturacionVERIFACTU.API.Services;
+using System.Diagnostics.CodeAnalysis;
+using Microsoft.VisualBasic;
 
 
 namespace FacturacionVERIFACTU.API.Controllers
@@ -14,15 +17,18 @@ namespace FacturacionVERIFACTU.API.Controllers
     {
         private readonly IPresupuestoService _presupuestoService;
         private readonly ITenantContext _tenantContext;
+        private readonly IPDFService _pdfService;
         private readonly ILogger<PresupuestosController> _logger;
 
         public PresupuestosController(
             IPresupuestoService presupuestoService,
             ITenantContext tenantContext,
+            IPDFService pdfService,
             ILogger<PresupuestosController> logget)
         {
             _presupuestoService = presupuestoService;
             _tenantContext = tenantContext;
+            _pdfService = pdfService;
             _logger = logget;
         }
 
@@ -247,5 +253,45 @@ namespace FacturacionVERIFACTU.API.Controllers
             }
         }
 
+
+        ///<summary>
+        ///Descarga el PDF del presupuesto
+        /// </summary>
+        [HttpGet("{id}/pdf")]
+        [ProducesResponseType(typeof(FileContentResult), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [ProducesResponseType(StatusCodes.Status500InternalServerError)]
+        public async Task<IActionResult> DescargaPDF(int id)
+        {
+            try
+            {
+                var tenantId = _tenantContext.GetTenantId();
+                if (tenantId == null || tenantId == 0)
+                    return Unauthorized(new { mensaje = "Tenant no identificado" });
+
+                //Obtener elshema del tenant
+                var tenantSchema = _tenantContext.GetTenantSchema();
+                if (string.IsNullOrEmpty(tenantSchema))
+                    return Unauthorized(new { mensaje = "Schema del tenant no encontrado" });
+
+                //Generar PDF
+                var bytes = await _pdfService.GenerarPDFPresupuesto(id, tenantId.Value);
+
+                //Obtener datos del presupuesto paa el nombre del archivo
+                var presupuesto = await _presupuestoService.ObtenerPorIdAsync(tenantId.Value, id);
+                if (presupuesto == null)
+                    return NotFound(new { mensaje = $"Presupuesto {id} no encontrado" });
+
+                var nombreArchivo = $"Presupuesto-{presupuesto.SerieId}-{presupuesto.Numero}.pdf";
+
+                return File(bytes, "application/pdf", nombreArchivo);
+
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error al generar PDF del presupuesto {id}", id);
+                return StatusCode(500, new { mensaje = "Error al generar el PDF del presupuesto" });
+            }
+        }
     }
 }

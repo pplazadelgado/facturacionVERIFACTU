@@ -1,4 +1,5 @@
-﻿using Microsoft.IdentityModel.Tokens;
+﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Security.Cryptography;
@@ -8,7 +9,7 @@ namespace FacturacionVERIFACTU.API.Data.Services
 {
     public interface IJwtService
     {
-        string GenerateAccessToken(int userId, string email, int tenantId, string role);
+        Task<string> GenerateAccessToken(int userId, string email, int tenantId, string role); // ⬅️ Task<string>
         string GenerateRefreshToken();
         ClaimsPrincipal? ValidateToken(string token);
     }
@@ -16,17 +17,28 @@ namespace FacturacionVERIFACTU.API.Data.Services
     public class JwtService : IJwtService
     {
         private readonly IConfiguration _configuration;
+        private readonly ApplicationDbContext _context;
 
-        public JwtService(IConfiguration configuration)
+        public JwtService(IConfiguration configuration, ApplicationDbContext context)
         {
             _configuration = configuration;
+            _context = context;
         }
 
         /// <summary>
-        /// Genera Access Token JWT con claims: user_id, email, tenant_id, role
+        /// Genera Access Token JWT con claims: user_id, email, tenant_id, role, TenantSchema
         /// </summary>
-        public string GenerateAccessToken(int userId, string email, int tenantId, string role)
+        public async Task<string> GenerateAccessToken(int userId, string email, int tenantId, string role)
         {
+            // Obtener el tenant de la base de datos para obtener el Schema
+            var tenant = await _context.Tenants
+                .FirstOrDefaultAsync(t => t.Id == tenantId);
+
+            if (tenant == null)
+            {
+                throw new InvalidOperationException($"Tenant con ID {tenantId} no encontrado");
+            }
+
             var key = new SymmetricSecurityKey(
                 Encoding.UTF8.GetBytes(_configuration["Jwt:Secret"]
                     ?? throw new InvalidOperationException("Jwt:Secret no configurado"))
@@ -37,6 +49,8 @@ namespace FacturacionVERIFACTU.API.Data.Services
                 new Claim("user_id", userId.ToString()),
                 new Claim(ClaimTypes.Email, email),
                 new Claim("tenant_id", tenantId.ToString()),
+                new Claim("TenantId", tenantId.ToString()), // ⬅️ Para ITenantContext.GetTenantId()
+                new Claim("TenantSchema", tenant.Schema ?? ""), // ⬅️ Usar Schema del tenant
                 new Claim(ClaimTypes.Role, role),
                 new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
             };

@@ -11,6 +11,10 @@
         public decimal IVA { get; set; } = 21; // Por defecto 21%
         public string? Unidad { get; set; } = "Ud"; // Unidad de medida
         public bool Activo { get; set; } = false;
+
+        public decimal? IVADefecto { get; set; }
+        public decimal? RecargoEquivalenciaDefecto { get; set; }
+        public string? TipoIVA { get; set; }
     }
 
     /// <summary>
@@ -40,5 +44,9 @@
         public bool Activo { get; set; }
         public DateTime FechaCreacion { get; set; }
         public DateTime FechaModificacion { get; set; }
+
+        public decimal IVADefecto { get; set; } = 21;
+        public decimal RecargoEquivalenciaDefecto { get; set; } = 5.2m;
+        public string TipoIVA { get; set; } = "General";
     }
 }

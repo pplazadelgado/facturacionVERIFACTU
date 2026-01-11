@@ -44,6 +44,9 @@ namespace FacturacionVERIFACTU.API.Data.Entities
         [Column("activo")]
         public bool Activo { get; set; } = true;
 
+        [Column("bloqueada")]
+        public bool Bloqueada { get; set; } = false;
+
         //Relaciones
         [ForeignKey("TenantId")]
         public Tenant Tenant { get; set; }

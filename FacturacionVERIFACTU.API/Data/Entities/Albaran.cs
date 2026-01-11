@@ -64,6 +64,9 @@ namespace API.Data.Entities
         [Column("factura_id")]
         public int? FacturaId { get; set; }
 
+        [Column("total_recargo", TypeName = "decimal(18,2)")]
+        public decimal TotalRecargo { get; set; }
+
         // Relaciones
         [ForeignKey("TenantId")]
         public Tenant Tenant { get; set; } = null!;

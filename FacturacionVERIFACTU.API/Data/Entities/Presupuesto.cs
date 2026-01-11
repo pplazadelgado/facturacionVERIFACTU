@@ -60,6 +60,23 @@ namespace FacturacionVERIFACTU.API.Data.Entities
 
         [Column("fecha_modificacion")]
         public DateTime? FechaModificacion { get; set; }
+       
+        [Column("factura_id")]
+        public int? FacturaId { get; set; }
+
+        // API/Data/Entities/Presupuesto.cs - AGREGAR CAMPOS
+        [Column("total_recargo", TypeName = "decimal(18,2)")]
+        public decimal? TotalRecargo { get; set; }
+
+        [Column("porcentaje_retencion", TypeName = "decimal(5,2)")]
+        public decimal? PorcentajeRetencion { get; set; } = 0;
+
+        [Column("cuota_retencion", TypeName = "decimal(18,2)")]
+        public decimal? CuotaRetencion { get; set; } = 0;
+
+        // Propiedad calculada para mostrar en presupuesto
+        [NotMapped]
+        public decimal? TotalConRetencion => Total - CuotaRetencion;
 
 
         //Relaciones

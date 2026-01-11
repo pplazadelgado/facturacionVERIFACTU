@@ -1,5 +1,7 @@
 ﻿using API.Data.Entities;
-using FacturacionVERIFACTU.API.Data.Entities;
+using FacturacionVERIFACTU.API.Data;
+using FacturacionVERIFACTU.API.Data.Services;
+using Microsoft.EntityFrameworkCore;
 using QRCoder;
 using System.Security.Cryptography;
 using System.Text;
@@ -8,10 +10,136 @@ namespace FacturacionVERIFACTU.API.Services
 {
     /// <summary>
     /// Servicio para implementar el sistema VERIFACTU de la AEAT.
-    /// Genera huellas encadenadas y códigos QR según normativa oficial.
+    /// Genera huellas encadenadas, códigos QR y envía facturas según normativa oficial.
     /// </summary>
     public class VERIFACTUService
     {
+        private readonly ApplicationDbContext _context;
+        private readonly AEATClient _aeatClient;
+        private readonly ILogger<VERIFACTUService> _logger;
+
+        public VERIFACTUService(
+            ApplicationDbContext context,
+            AEATClient aeatClient,
+            ILogger<VERIFACTUService> logger)
+        {
+            _context = context;
+            _aeatClient = aeatClient;
+            _logger = logger;
+        }
+
+        /// <summary>
+        /// Procesa y envía una factura completa a VERIFACTU:
+        /// 1. Calcula la huella encadenada
+        /// 2. Genera el código QR
+        /// 3. Envía a AEAT (real o mock)
+        /// 4. Actualiza los campos de la factura
+        /// </summary>
+        /// <param name="facturaId">ID de la factura a procesar</param>
+        /// <returns>True si el proceso fue exitoso</returns>
+        public async Task<bool> ProcesarYEnviarFactura(int facturaId)
+        {
+            var factura = await _context.Facturas
+                .Include(f => f.Tenant)
+                .Include(f => f.Cliente)
+                .Include(f => f.Serie)
+                .Include(f => f.Lineas)
+                .FirstOrDefaultAsync(f => f.Id == facturaId);
+
+            if (factura == null)
+            {
+                _logger.LogWarning("Factura {FacturaId} no encontrada", facturaId);
+                return false;
+            }
+
+            try
+            {
+                _logger.LogInformation("Iniciando procesamiento de factura {Numero}", factura.Numero);
+
+                // 1. Obtener huella anterior y calcular nueva huella
+                await CalcularHuellaFactura(factura);
+
+                // 2. Determinar tipo de factura
+                factura.TipoFacturaVERIFACTU = DeterminarTipoFactura(factura);
+
+                // 3. Generar código QR
+                GenerarQRFactura(factura);
+
+                // 4. Guardar cambios antes de enviar
+                await _context.SaveChangesAsync();
+
+                // 5. Enviar a AEAT
+                var resultado = await _aeatClient.EnviarFactura(factura);
+
+                if (resultado.Exitoso)
+                {
+                    // Actualizar campos de envío
+                    factura.EnviadaVERIFACTU = true;
+                    factura.FechaEnvioVERIFACTU = DateTime.UtcNow;
+
+                    // Guardar CSV y URL de verificación
+                    if (!string.IsNullOrEmpty(resultado.CSV))
+                    {
+                        factura.UrlVERIFACTU = $"https://www.aeat.es/verifactu/{resultado.CSV}";
+                    }
+
+                    await _context.SaveChangesAsync();
+
+                    _logger.LogInformation(
+                        "Factura {Numero} procesada y enviada exitosamente. CSV: {CSV}",
+                        factura.Numero,
+                        resultado.CSV
+                    );
+
+                    return true;
+                }
+                else
+                {
+                    _logger.LogError(
+                        "Error al enviar factura {Numero}: {Errores}",
+                        factura.Numero,
+                        string.Join(", ", resultado.Errores)
+                    );
+
+                    return false;
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(
+                    ex,
+                    "Error al procesar factura {FacturaId}",
+                    facturaId
+                );
+                return false;
+            }
+        }
+
+        /// <summary>
+        /// Calcula la huella SHA-256 de una factura y obtiene la huella anterior de la BD.
+        /// </summary>
+        private async Task CalcularHuellaFactura(Factura factura)
+        {
+            // Obtener la factura anterior del mismo tenant y serie
+            var facturaAnterior = await _context.Facturas
+                .Where(f => f.TenantId == factura.TenantId
+                    && f.SerieId == factura.SerieId
+                    && f.Id < factura.Id)
+                .OrderByDescending(f => f.Id)
+                .FirstOrDefaultAsync();
+
+            factura.HuellaAnterior = facturaAnterior?.Huella ?? "";
+
+            // Generar huella actual
+            factura.Huella = GenerarHuellaFactura(factura, factura.HuellaAnterior);
+
+            _logger.LogDebug(
+                "Huella calculada para factura {Numero}: {Huella}",
+                factura.Numero,
+                factura.Huella
+            );
+        }
+
         /// <summary>
         /// Genera la huella SHA-256 de una factura según el algoritmo VERIFACTU.
         /// Cadena de entrada: CIF + NumFactura + Fecha(yyyyMMdd) + TipoFactura + 
@@ -64,7 +192,31 @@ namespace FacturacionVERIFACTU.API.Services
         }
 
         /// <summary>
+        /// Genera el código QR con la URL de verificación de la AEAT.
+        /// </summary>
+        private void GenerarQRFactura(Factura factura)
+        {
+            var urlQR = ConstruirUrlVerificacion(factura);
+
+            using (var qrGenerator = new QRCodeGenerator())
+            {
+                var qrData = qrGenerator.CreateQrCode(urlQR, QRCodeGenerator.ECCLevel.M);
+                using (var qrCode = new PngByteQRCode(qrData))
+                {
+                    factura.QRVerifactu = qrCode.GetGraphic(20);
+                }
+            }
+
+            _logger.LogDebug(
+                "QR generado para factura {Numero}. Tamaño: {Bytes} bytes",
+                factura.Numero,
+                factura.QRVerifactu?.Length ?? 0
+            );
+        }
+
+        /// <summary>
         /// Procesa una factura completa: genera huella, QR y actualiza campos VERIFACTU.
+        /// (Método sin envío - útil para testing o pre-procesamiento)
         /// </summary>
         /// <param name="factura">Factura a procesar</param>
         /// <param name="huellaAnterior">Huella de la factura anterior</param>
@@ -77,7 +229,10 @@ namespace FacturacionVERIFACTU.API.Services
             factura.TipoFacturaVERIFACTU = DeterminarTipoFactura(factura);
 
             // 2. Generar y guardar huella anterior
-            factura.HuellaAnterior = huellaAnterior;
+            if (string.IsNullOrEmpty(factura.HuellaAnterior))
+            {
+                factura.HuellaAnterior = huellaAnterior;
+            }
 
             // 3. Generar y guardar huella actual
             factura.Huella = GenerarHuellaFactura(factura, huellaAnterior);
@@ -123,7 +278,7 @@ namespace FacturacionVERIFACTU.API.Services
         /// <summary>
         /// Construye la URL de verificación para el portal TIKE de la AEAT.
         /// </summary>
-        private string ConstruirUrlVerificacion(Factura factura)
+        public string ConstruirUrlVerificacion(Factura factura)
         {
             var baseUrl = "https://prewww2.aeat.es/wlpl/TIKE-CONT/";
 

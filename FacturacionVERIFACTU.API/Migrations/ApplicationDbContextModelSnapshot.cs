@@ -109,6 +109,10 @@ namespace FacturacionVERIFACTU.API.Migrations
                         .HasColumnType("decimal(18,2)")
                         .HasColumnName("total_iva");
 
+                    b.Property<decimal>("TotalRecargo")
+                        .HasColumnType("decimal(18,2)")
+                        .HasColumnName("total_recargo");
+
                     b.HasKey("Id");
 
                     b.HasIndex("ClienteId");
@@ -134,13 +138,29 @@ namespace FacturacionVERIFACTU.API.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<DateTime>("ActualizadoEn")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("actualizado_en");
+
                     b.Property<decimal>("BaseImponible")
                         .HasColumnType("decimal(18,2)")
                         .HasColumnName("base_imponible");
 
+                    b.Property<bool>("Bloqueada")
+                        .HasColumnType("boolean")
+                        .HasColumnName("bloqueada");
+
                     b.Property<int>("ClienteId")
                         .HasColumnType("integer")
                         .HasColumnName("cliente_id");
+
+                    b.Property<decimal>("CuotaRecargo")
+                        .HasColumnType("decimal(18,2)")
+                        .HasColumnName("cuota_recargo");
+
+                    b.Property<decimal?>("CuotaRetencion")
+                        .HasColumnType("decimal(18,2)")
+                        .HasColumnName("cuota_retencion");
 
                     b.Property<int>("Ejercicio")
                         .HasColumnType("integer")
@@ -190,6 +210,10 @@ namespace FacturacionVERIFACTU.API.Migrations
                         .HasColumnType("character varying(500)")
                         .HasColumnName("observaciones");
 
+                    b.Property<decimal?>("PorcentajeRetencion")
+                        .HasColumnType("decimal(5,2)")
+                        .HasColumnName("porcentaje_retencion");
+
                     b.Property<byte[]>("QRVerifactu")
                         .HasColumnType("bytea")
                         .HasColumnName("qr_verifactu");
@@ -219,6 +243,10 @@ namespace FacturacionVERIFACTU.API.Migrations
                     b.Property<decimal>("TotalIVA")
                         .HasColumnType("decimal(18,2)")
                         .HasColumnName("total_iva");
+
+                    b.Property<decimal?>("TotalRecargo")
+                        .HasColumnType("decimal(18,2)")
+                        .HasColumnName("total_recargo");
 
                     b.Property<string>("UrlVERIFACTU")
                         .HasMaxLength(500)
@@ -296,6 +324,10 @@ namespace FacturacionVERIFACTU.API.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("producto_id");
 
+                    b.Property<decimal>("RecargoEquivalencia")
+                        .HasColumnType("decimal(5,2)")
+                        .HasColumnName("recargo_equivalencia");
+
                     b.HasKey("Id");
 
                     b.HasIndex("AlbaranId");
@@ -348,6 +380,10 @@ namespace FacturacionVERIFACTU.API.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("producto_id");
 
+                    b.Property<decimal>("RecargoEquivalencia")
+                        .HasColumnType("decimal(5,2)")
+                        .HasColumnName("recargo_equivalencia");
+
                     b.HasKey("Id");
 
                     b.HasIndex("FacturaId");
@@ -366,9 +402,25 @@ namespace FacturacionVERIFACTU.API.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<DateTime>("ActualizadoEn")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("actualizado_en");
+
+                    b.Property<DateTime>("CreadoEn")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("creado_en");
+
+                    b.Property<int>("Ejercicio")
+                        .HasColumnType("integer")
+                        .HasColumnName("ejercicio");
+
                     b.Property<bool>("EnviadoVERIFACTU")
                         .HasColumnType("boolean")
                         .HasColumnName("enviado_verifactu");
+
+                    b.Property<bool>("EstaAbierto")
+                        .HasColumnType("boolean")
+                        .HasColumnName("esta_abierto");
 
                     b.Property<DateTime>("FechaCierre")
                         .HasColumnType("timestamp with time zone")
@@ -378,31 +430,76 @@ namespace FacturacionVERIFACTU.API.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("fecha_envio");
 
+                    b.Property<DateTime?>("FechaReapertura")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("fecha_reapertura");
+
                     b.Property<string>("HashFinal")
                         .IsRequired()
                         .HasMaxLength(64)
                         .HasColumnType("character varying(64)")
                         .HasColumnName("hash_final");
 
+                    b.Property<string>("MotivoReapertura")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("motivo_reapertura");
+
+                    b.Property<string>("RutaLibroFacturas")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("ruta_libro_facturas");
+
+                    b.Property<string>("RutaResumenIVA")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("ruta_resumen_iva");
+
                     b.Property<int>("TenantId")
                         .HasColumnType("integer")
                         .HasColumnName("tenant_id");
+
+                    b.Property<decimal>("TotalBaseImponible")
+                        .HasColumnType("decimal(18,2)")
+                        .HasColumnName("total_base_imponible");
 
                     b.Property<int>("TotalFacturas")
                         .HasColumnType("integer")
                         .HasColumnName("total_facturas");
 
+                    b.Property<decimal>("TotalIVA")
+                        .HasColumnType("decimal(18,2)")
+                        .HasColumnName("total_iva");
+
                     b.Property<decimal>("TotalImporte")
-                        .HasColumnType("decimal(28,2)")
+                        .HasColumnType("decimal(18,2)")
                         .HasColumnName("total_importe");
 
-                    b.Property<int>("ejercicio")
+                    b.Property<decimal>("TotalRecargo")
+                        .HasColumnType("decimal(18,2)")
+                        .HasColumnName("total_recargo");
+
+                    b.Property<decimal>("TotalRetencion")
+                        .HasColumnType("decimal(18,2)")
+                        .HasColumnName("total_retencion");
+
+                    b.Property<int>("UsuarioId")
                         .HasColumnType("integer")
-                        .HasColumnName("ejercicio");
+                        .HasColumnName("usuario_id");
+
+                    b.Property<int?>("UsuarioReaperturaId")
+                        .HasColumnType("integer")
+                        .HasColumnName("usuario_reapertura_id");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("TenantId");
+                    b.HasIndex("UsuarioId");
+
+                    b.HasIndex("UsuarioReaperturaId");
+
+                    b.HasIndex("TenantId", "Ejercicio", "EstaAbierto")
+                        .IsUnique()
+                        .HasFilter("esta_abierto = false");
 
                     b.ToTable("cierres_ejercicios");
                 });
@@ -460,15 +557,28 @@ namespace FacturacionVERIFACTU.API.Migrations
                         .HasColumnType("character varying(200)")
                         .HasColumnName("nombre");
 
+                    b.Property<string>("NotasFiscales")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("notas_fiscales");
+
                     b.Property<string>("Pais")
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)")
                         .HasColumnName("pais");
 
+                    b.Property<decimal?>("PorcentajeRetencionDefecto")
+                        .HasColumnType("decimal(5,2)")
+                        .HasColumnName("porcentaje_retencion_defecto");
+
                     b.Property<string>("Provincia")
                         .HasMaxLength(50)
                         .HasColumnType("character varying(50)")
                         .HasColumnName("provincia");
+
+                    b.Property<bool>("RegimenRecargoEquivalencia")
+                        .HasColumnType("boolean")
+                        .HasColumnName("regimen_recargo_equivalencia");
 
                     b.Property<string>("Telefono")
                         .HasMaxLength(20)
@@ -478,6 +588,12 @@ namespace FacturacionVERIFACTU.API.Migrations
                     b.Property<int>("TenantId")
                         .HasColumnType("integer")
                         .HasColumnName("tenant_id");
+
+                    b.Property<string>("TipoCliente")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("tipo_cliente");
 
                     b.HasKey("Id");
 
@@ -546,6 +662,10 @@ namespace FacturacionVERIFACTU.API.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("producto_id");
 
+                    b.Property<decimal>("RecargoEquivalencia")
+                        .HasColumnType("decimal(5,2)")
+                        .HasColumnName("recargo_equivalencia");
+
                     b.HasKey("Id");
 
                     b.HasIndex("PresupuestoId");
@@ -572,6 +692,10 @@ namespace FacturacionVERIFACTU.API.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("cliente_id");
 
+                    b.Property<decimal?>("CuotaRetencion")
+                        .HasColumnType("decimal(18,2)")
+                        .HasColumnName("cuota_retencion");
+
                     b.Property<int>("Ejercicio")
                         .HasColumnType("integer")
                         .HasColumnName("ejercicio");
@@ -581,6 +705,10 @@ namespace FacturacionVERIFACTU.API.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("character varying(20)")
                         .HasColumnName("estado");
+
+                    b.Property<int?>("FacturaId")
+                        .HasColumnType("integer")
+                        .HasColumnName("factura_id");
 
                     b.Property<DateTime>("Fecha")
                         .HasColumnType("timestamp with time zone")
@@ -609,6 +737,10 @@ namespace FacturacionVERIFACTU.API.Migrations
                         .HasColumnType("character varying(500)")
                         .HasColumnName("observaciones");
 
+                    b.Property<decimal?>("PorcentajeRetencion")
+                        .HasColumnType("decimal(5,2)")
+                        .HasColumnName("porcentaje_retencion");
+
                     b.Property<int>("SerieId")
                         .HasColumnType("integer")
                         .HasColumnName("serie_id");
@@ -624,6 +756,10 @@ namespace FacturacionVERIFACTU.API.Migrations
                     b.Property<decimal>("TotalIva")
                         .HasColumnType("decimal(18,2)")
                         .HasColumnName("total_iva");
+
+                    b.Property<decimal?>("TotalRecargo")
+                        .HasColumnType("decimal(18,2)")
+                        .HasColumnName("total_recargo");
 
                     b.HasKey("Id");
 
@@ -674,13 +810,27 @@ namespace FacturacionVERIFACTU.API.Migrations
                         .HasColumnType("decimal(5,2)")
                         .HasColumnName("iva");
 
+                    b.Property<decimal>("IVADefecto")
+                        .HasColumnType("decimal(5,2)")
+                        .HasColumnName("iva_defecto");
+
                     b.Property<decimal>("Precio")
                         .HasColumnType("decimal(18,2)")
                         .HasColumnName("precio");
 
+                    b.Property<decimal?>("RecargoEquivalenciaDefecto")
+                        .HasColumnType("decimal(5,2)")
+                        .HasColumnName("recargo_equivalencia_defecto");
+
                     b.Property<int>("TenantId")
                         .HasColumnType("integer")
                         .HasColumnName("tenant_id");
+
+                    b.Property<string>("TipoIVA")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("tipo_iva");
 
                     b.Property<string>("Unidad")
                         .IsRequired()
@@ -741,6 +891,10 @@ namespace FacturacionVERIFACTU.API.Migrations
                     b.Property<bool>("Activo")
                         .HasColumnType("boolean")
                         .HasColumnName("activo");
+
+                    b.Property<bool>("Bloqueada")
+                        .HasColumnType("boolean")
+                        .HasColumnName("bloqueada");
 
                     b.Property<string>("Codigo")
                         .IsRequired()
@@ -823,6 +977,30 @@ namespace FacturacionVERIFACTU.API.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("fecha_alta");
 
+                    b.Property<string>("Folio")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("folio");
+
+                    b.Property<string>("Hoja")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("hoja");
+
+                    b.Property<string>("Inscripcion")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("inscripcion");
+
+                    b.Property<string>("Libro")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("libro");
+
+                    b.Property<byte[]>("Logo")
+                        .HasColumnType("bytea")
+                        .HasColumnName("logo");
+
                     b.Property<string>("NIF")
                         .IsRequired()
                         .HasMaxLength(20)
@@ -840,15 +1018,40 @@ namespace FacturacionVERIFACTU.API.Migrations
                         .HasColumnType("character varying(50)")
                         .HasColumnName("provincia");
 
+                    b.Property<string>("RegistroMercantil")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("registro_mercantil");
+
+                    b.Property<string>("Schema")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("schema");
+
+                    b.Property<string>("Seccion")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("seccion");
+
                     b.Property<string>("Telefono")
                         .HasMaxLength(20)
                         .HasColumnType("character varying(20)")
                         .HasColumnName("telefono");
 
+                    b.Property<string>("Tomo")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("tomo");
+
                     b.HasKey("Id");
 
                     b.HasIndex("NIF")
                         .IsUnique();
+
+                    b.HasIndex("Schema")
+                        .IsUnique()
+                        .HasDatabaseName("IX_tenants_schema");
 
                     b.ToTable("Tenants");
                 });
@@ -1019,10 +1222,25 @@ namespace FacturacionVERIFACTU.API.Migrations
                     b.HasOne("FacturacionVERIFACTU.API.Data.Entities.Tenant", "Tenant")
                         .WithMany()
                         .HasForeignKey("TenantId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("FacturacionVERIFACTU.API.Data.Entities.Usuario", "Usuario")
+                        .WithMany()
+                        .HasForeignKey("UsuarioId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("FacturacionVERIFACTU.API.Data.Entities.Usuario", "UsuarioReapertura")
+                        .WithMany()
+                        .HasForeignKey("UsuarioReaperturaId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.Navigation("Tenant");
+
+                    b.Navigation("Usuario");
+
+                    b.Navigation("UsuarioReapertura");
                 });
 
             modelBuilder.Entity("FacturacionVERIFACTU.API.Data.Entities.Cliente", b =>

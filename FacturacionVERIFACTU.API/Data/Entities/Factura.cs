@@ -34,6 +34,16 @@ namespace API.Data.Entities
         [Column("base_imponible", TypeName = "decimal(18,2)")]
         public decimal BaseImponible { get; set; }
 
+        [Column("total_recargo", TypeName = "decimal(18,2)")]
+        public decimal? TotalRecargo { get; set; }
+
+        // RETENCIÓN (a nivel de factura)
+        [Column("porcentaje_retencion", TypeName = "decimal(5,2)")]
+        public decimal? PorcentajeRetencion { get; set; } = 0;
+
+        [Column("cuota_retencion", TypeName = "decimal(18,2)")]
+        public decimal? CuotaRetencion { get; set; } = 0;
+
         [Column("total_iva", TypeName = "decimal(18,2)")]
         public decimal TotalIVA { get; set; }
 
@@ -89,6 +99,19 @@ namespace API.Data.Entities
         [MaxLength(20)]
         [Column("tipo_rectificacion")]
         public string? TipoRectificacion { get; set; } // S (Sustitución), I (Diferencias)
+
+
+        // NUEVOS CAMPOS PARA CIERRE
+        [Column("bloqueada")]
+        public bool Bloqueada { get; set; } = false;
+
+        [Column("actualizado_en")]
+        public DateTime ActualizadoEn { get; set; } = DateTime.UtcNow;
+
+        [Column("cuota_recargo", TypeName = "decimal(18,2)")]
+        public decimal CuotaRecargo { get; set; } = 0;
+
+
 
         // ============================================
         // RELACIONES - YA EXISTENTES
