@@ -17,7 +17,7 @@ namespace FacturacionVERIFACTU.API.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "8.0.11")
+                .HasAnnotation("ProductVersion", "8.0.22")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -641,6 +641,10 @@ namespace FacturacionVERIFACTU.API.Migrations
                     b.Property<decimal>("ImporteIva")
                         .HasColumnType("decimal(18,2)")
                         .HasColumnName("importe_iva");
+
+                    b.Property<decimal>("ImporteRecargo")
+                        .HasColumnType("decimal(5,2)")
+                        .HasColumnName("importe_recargo");
 
                     b.Property<int>("Orden")
                         .HasColumnType("integer")
