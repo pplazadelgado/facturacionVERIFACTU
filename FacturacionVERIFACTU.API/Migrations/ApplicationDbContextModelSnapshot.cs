@@ -308,6 +308,14 @@ namespace FacturacionVERIFACTU.API.Migrations
                         .HasColumnType("decimal(18,2)")
                         .HasColumnName("importe_iva");
 
+                    b.Property<decimal>("ImporteRecargo")
+                        .HasColumnType("decimal(18,2)")
+                        .HasColumnName("importe_recargo");
+
+                    b.Property<decimal>("IvaPercentSnapshot")
+                        .HasColumnType("decimal(5,2)")
+                        .HasColumnName("iva_percent_snapshot");
+
                     b.Property<int>("Orden")
                         .HasColumnType("integer")
                         .HasColumnName("orden");
@@ -324,15 +332,29 @@ namespace FacturacionVERIFACTU.API.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("producto_id");
 
+                    b.Property<decimal>("RePercentSnapshot")
+                        .HasColumnType("decimal(5,2)")
+                        .HasColumnName("re_percent_snapshot");
+
                     b.Property<decimal>("RecargoEquivalencia")
                         .HasColumnType("decimal(5,2)")
                         .HasColumnName("recargo_equivalencia");
+
+                    b.Property<int?>("TipoImpuestoId")
+                        .HasColumnType("integer")
+                        .HasColumnName("tipo_impuesto_id");
+
+                    b.Property<decimal>("TotalLineaSnapshot")
+                        .HasColumnType("decimal(18,2)")
+                        .HasColumnName("total_linea");
 
                     b.HasKey("Id");
 
                     b.HasIndex("AlbaranId");
 
                     b.HasIndex("ProductoId");
+
+                    b.HasIndex("TipoImpuestoId");
 
                     b.ToTable("lineas_albaran");
                 });
@@ -345,6 +367,10 @@ namespace FacturacionVERIFACTU.API.Migrations
                         .HasColumnName("id");
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal>("BaseImponible")
+                        .HasColumnType("decimal(18,2)")
+                        .HasColumnName("base_imponible");
 
                     b.Property<decimal>("Cantidad")
                         .HasColumnType("decimal(18,2)")
@@ -368,6 +394,18 @@ namespace FacturacionVERIFACTU.API.Migrations
                         .HasColumnType("decimal(18,2)")
                         .HasColumnName("importe");
 
+                    b.Property<decimal>("ImporteIva")
+                        .HasColumnType("decimal(18,2)")
+                        .HasColumnName("importe_iva");
+
+                    b.Property<decimal>("ImporteRecargo")
+                        .HasColumnType("decimal(18,2)")
+                        .HasColumnName("importe_recargo");
+
+                    b.Property<decimal>("IvaPercentSnapshot")
+                        .HasColumnType("decimal(5,2)")
+                        .HasColumnName("iva_percent_snapshot");
+
                     b.Property<int>("Orden")
                         .HasColumnType("integer")
                         .HasColumnName("orden");
@@ -380,15 +418,29 @@ namespace FacturacionVERIFACTU.API.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("producto_id");
 
+                    b.Property<decimal>("RePercentSnapshot")
+                        .HasColumnType("decimal(5,2)")
+                        .HasColumnName("re_percent_snapshot");
+
                     b.Property<decimal>("RecargoEquivalencia")
                         .HasColumnType("decimal(5,2)")
                         .HasColumnName("recargo_equivalencia");
+
+                    b.Property<int?>("TipoImpuestoId")
+                        .HasColumnType("integer")
+                        .HasColumnName("tipo_impuesto_id");
+
+                    b.Property<decimal>("TotalLineaSnapshot")
+                        .HasColumnType("decimal(18,2)")
+                        .HasColumnName("total_linea");
 
                     b.HasKey("Id");
 
                     b.HasIndex("FacturaId");
 
                     b.HasIndex("ProductoId");
+
+                    b.HasIndex("TipoImpuestoId");
 
                     b.ToTable("lineas_factura");
                 });
@@ -643,8 +695,12 @@ namespace FacturacionVERIFACTU.API.Migrations
                         .HasColumnName("importe_iva");
 
                     b.Property<decimal>("ImporteRecargo")
-                        .HasColumnType("decimal(5,2)")
+                        .HasColumnType("decimal(18,2)")
                         .HasColumnName("importe_recargo");
+
+                    b.Property<decimal>("IvaPercentSnapshot")
+                        .HasColumnType("decimal(5,2)")
+                        .HasColumnName("iva_percent_snapshot");
 
                     b.Property<int>("Orden")
                         .HasColumnType("integer")
@@ -666,15 +722,29 @@ namespace FacturacionVERIFACTU.API.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("producto_id");
 
+                    b.Property<decimal>("RePercentSnapshot")
+                        .HasColumnType("decimal(5,2)")
+                        .HasColumnName("re_percent_snapshot");
+
                     b.Property<decimal>("RecargoEquivalencia")
                         .HasColumnType("decimal(5,2)")
                         .HasColumnName("recargo_equivalencia");
+
+                    b.Property<int?>("TipoImpuestoId")
+                        .HasColumnType("integer")
+                        .HasColumnName("tipo_impuesto_id");
+
+                    b.Property<decimal>("TotalLineaSnapshot")
+                        .HasColumnType("decimal(18,2)")
+                        .HasColumnName("total_linea");
 
                     b.HasKey("Id");
 
                     b.HasIndex("PresupuestoId");
 
                     b.HasIndex("ProductoId");
+
+                    b.HasIndex("TipoImpuestoId");
 
                     b.ToTable("lineas_presupuesto");
                 });
@@ -814,27 +884,17 @@ namespace FacturacionVERIFACTU.API.Migrations
                         .HasColumnType("decimal(5,2)")
                         .HasColumnName("iva");
 
-                    b.Property<decimal>("IVADefecto")
-                        .HasColumnType("decimal(5,2)")
-                        .HasColumnName("iva_defecto");
-
                     b.Property<decimal>("Precio")
                         .HasColumnType("decimal(18,2)")
                         .HasColumnName("precio");
-
-                    b.Property<decimal?>("RecargoEquivalenciaDefecto")
-                        .HasColumnType("decimal(5,2)")
-                        .HasColumnName("recargo_equivalencia_defecto");
 
                     b.Property<int>("TenantId")
                         .HasColumnType("integer")
                         .HasColumnName("tenant_id");
 
-                    b.Property<string>("TipoIVA")
-                        .IsRequired()
-                        .HasMaxLength(20)
-                        .HasColumnType("character varying(20)")
-                        .HasColumnName("tipo_iva");
+                    b.Property<int?>("TipoImpuestoId")
+                        .HasColumnType("integer")
+                        .HasColumnName("tipo_impuesto_id");
 
                     b.Property<string>("Unidad")
                         .IsRequired()
@@ -843,6 +903,8 @@ namespace FacturacionVERIFACTU.API.Migrations
                         .HasColumnName("unidad");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("TipoImpuestoId");
 
                     b.HasIndex("TenantId", "Codigo")
                         .IsUnique();
@@ -938,7 +1000,7 @@ namespace FacturacionVERIFACTU.API.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("TenantId", "Codigo", "Ejercicio")
+                    b.HasIndex("TenantId", "Codigo", "Ejercicio", "TipoDocumento")
                         .IsUnique();
 
                     b.ToTable("series_facturacion");
@@ -1058,6 +1120,57 @@ namespace FacturacionVERIFACTU.API.Migrations
                         .HasDatabaseName("IX_tenants_schema");
 
                     b.ToTable("Tenants");
+                });
+
+            modelBuilder.Entity("FacturacionVERIFACTU.API.Data.Entities.TipoImpuesto", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("Activo")
+                        .HasColumnType("boolean")
+                        .HasColumnName("activo");
+
+                    b.Property<DateTime?>("FechaFin")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("fecha_fin");
+
+                    b.Property<DateTime?>("FechaInicio")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("fecha_inicio");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("nombre");
+
+                    b.Property<int?>("Orden")
+                        .HasColumnType("integer")
+                        .HasColumnName("orden");
+
+                    b.Property<decimal>("PorcentajeIva")
+                        .HasColumnType("decimal(5,2)")
+                        .HasColumnName("porcentaje_iva");
+
+                    b.Property<decimal>("PorcentajeRecargo")
+                        .HasColumnType("decimal(5,2)")
+                        .HasColumnName("porcentaje_recargo");
+
+                    b.Property<int>("TenantId")
+                        .HasColumnType("integer")
+                        .HasColumnName("tenant_id");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantId", "Nombre")
+                        .IsUnique();
+
+                    b.ToTable("tipos_impuesto");
                 });
 
             modelBuilder.Entity("FacturacionVERIFACTU.API.Data.Entities.Usuario", b =>
@@ -1198,9 +1311,16 @@ namespace FacturacionVERIFACTU.API.Migrations
                         .HasForeignKey("ProductoId")
                         .OnDelete(DeleteBehavior.SetNull);
 
+                    b.HasOne("FacturacionVERIFACTU.API.Data.Entities.TipoImpuesto", "TipoImpuesto")
+                        .WithMany("LineasAlbaran")
+                        .HasForeignKey("TipoImpuestoId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.Navigation("Albaran");
 
                     b.Navigation("Producto");
+
+                    b.Navigation("TipoImpuesto");
                 });
 
             modelBuilder.Entity("API.Data.Entities.LineaFactura", b =>
@@ -1216,9 +1336,16 @@ namespace FacturacionVERIFACTU.API.Migrations
                         .HasForeignKey("ProductoId")
                         .OnDelete(DeleteBehavior.SetNull);
 
+                    b.HasOne("FacturacionVERIFACTU.API.Data.Entities.TipoImpuesto", "TipoImpuesto")
+                        .WithMany("LineasFactura")
+                        .HasForeignKey("TipoImpuestoId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.Navigation("Factura");
 
                     b.Navigation("Producto");
+
+                    b.Navigation("TipoImpuesto");
                 });
 
             modelBuilder.Entity("FacturacionVERIFACTU.API.Data.Entities.CierreEjercicio", b =>
@@ -1271,9 +1398,16 @@ namespace FacturacionVERIFACTU.API.Migrations
                         .HasForeignKey("ProductoId")
                         .OnDelete(DeleteBehavior.SetNull);
 
+                    b.HasOne("FacturacionVERIFACTU.API.Data.Entities.TipoImpuesto", "TipoImpuesto")
+                        .WithMany("LineasPresupuesto")
+                        .HasForeignKey("TipoImpuestoId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.Navigation("Presupuesto");
 
                     b.Navigation("Producto");
+
+                    b.Navigation("TipoImpuesto");
                 });
 
             modelBuilder.Entity("FacturacionVERIFACTU.API.Data.Entities.Presupuesto", b =>
@@ -1311,7 +1445,14 @@ namespace FacturacionVERIFACTU.API.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("FacturacionVERIFACTU.API.Data.Entities.TipoImpuesto", "TipoImpuesto")
+                        .WithMany("Productos")
+                        .HasForeignKey("TipoImpuestoId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.Navigation("Tenant");
+
+                    b.Navigation("TipoImpuesto");
                 });
 
             modelBuilder.Entity("FacturacionVERIFACTU.API.Data.Entities.RefreshToken", b =>
@@ -1329,6 +1470,17 @@ namespace FacturacionVERIFACTU.API.Migrations
                 {
                     b.HasOne("FacturacionVERIFACTU.API.Data.Entities.Tenant", "Tenant")
                         .WithMany("Series")
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Tenant");
+                });
+
+            modelBuilder.Entity("FacturacionVERIFACTU.API.Data.Entities.TipoImpuesto", b =>
+                {
+                    b.HasOne("FacturacionVERIFACTU.API.Data.Entities.Tenant", "Tenant")
+                        .WithMany("TipoImpuestos")
                         .HasForeignKey("TenantId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -1401,7 +1553,20 @@ namespace FacturacionVERIFACTU.API.Migrations
 
                     b.Navigation("Series");
 
+                    b.Navigation("TipoImpuestos");
+
                     b.Navigation("Usuarios");
+                });
+
+            modelBuilder.Entity("FacturacionVERIFACTU.API.Data.Entities.TipoImpuesto", b =>
+                {
+                    b.Navigation("LineasAlbaran");
+
+                    b.Navigation("LineasFactura");
+
+                    b.Navigation("LineasPresupuesto");
+
+                    b.Navigation("Productos");
                 });
 #pragma warning restore 612, 618
         }
