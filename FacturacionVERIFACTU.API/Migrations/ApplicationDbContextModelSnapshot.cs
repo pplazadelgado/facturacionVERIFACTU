@@ -292,10 +292,6 @@ namespace FacturacionVERIFACTU.API.Migrations
                         .HasColumnType("character varying(200)")
                         .HasColumnName("descripcion");
 
-                    b.Property<decimal>("IVA")
-                        .HasColumnType("decimal(5,2)")
-                        .HasColumnName("iva");
-
                     b.Property<decimal>("Importe")
                         .HasColumnType("decimal(18,2)")
                         .HasColumnName("importe");
@@ -336,17 +332,9 @@ namespace FacturacionVERIFACTU.API.Migrations
                         .HasColumnType("decimal(5,2)")
                         .HasColumnName("re_percent_snapshot");
 
-                    b.Property<decimal>("RecargoEquivalencia")
-                        .HasColumnType("decimal(5,2)")
-                        .HasColumnName("recargo_equivalencia");
-
                     b.Property<int?>("TipoImpuestoId")
                         .HasColumnType("integer")
                         .HasColumnName("tipo_impuesto_id");
-
-                    b.Property<decimal>("TotalLineaSnapshot")
-                        .HasColumnType("decimal(18,2)")
-                        .HasColumnName("total_linea");
 
                     b.HasKey("Id");
 
@@ -386,10 +374,6 @@ namespace FacturacionVERIFACTU.API.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("factura_id");
 
-                    b.Property<decimal>("IVA")
-                        .HasColumnType("decimal(5,2)")
-                        .HasColumnName("iva");
-
                     b.Property<decimal>("Importe")
                         .HasColumnType("decimal(18,2)")
                         .HasColumnName("importe");
@@ -422,17 +406,9 @@ namespace FacturacionVERIFACTU.API.Migrations
                         .HasColumnType("decimal(5,2)")
                         .HasColumnName("re_percent_snapshot");
 
-                    b.Property<decimal>("RecargoEquivalencia")
-                        .HasColumnType("decimal(5,2)")
-                        .HasColumnName("recargo_equivalencia");
-
                     b.Property<int?>("TipoImpuestoId")
                         .HasColumnType("integer")
                         .HasColumnName("tipo_impuesto_id");
-
-                    b.Property<decimal>("TotalLineaSnapshot")
-                        .HasColumnType("decimal(18,2)")
-                        .HasColumnName("total_linea");
 
                     b.HasKey("Id");
 
@@ -678,10 +654,6 @@ namespace FacturacionVERIFACTU.API.Migrations
                         .HasColumnType("character varying(200)")
                         .HasColumnName("descripcion");
 
-                    b.Property<decimal>("IVA")
-                        .HasColumnType("decimal(5,2)")
-                        .HasColumnName("iva");
-
                     b.Property<decimal>("Importe")
                         .HasColumnType("decimal(18,2)")
                         .HasColumnName("importe");
@@ -726,17 +698,9 @@ namespace FacturacionVERIFACTU.API.Migrations
                         .HasColumnType("decimal(5,2)")
                         .HasColumnName("re_percent_snapshot");
 
-                    b.Property<decimal>("RecargoEquivalencia")
-                        .HasColumnType("decimal(5,2)")
-                        .HasColumnName("recargo_equivalencia");
-
                     b.Property<int?>("TipoImpuestoId")
                         .HasColumnType("integer")
                         .HasColumnName("tipo_impuesto_id");
-
-                    b.Property<decimal>("TotalLineaSnapshot")
-                        .HasColumnType("decimal(18,2)")
-                        .HasColumnName("total_linea");
 
                     b.HasKey("Id");
 
@@ -879,10 +843,6 @@ namespace FacturacionVERIFACTU.API.Migrations
                     b.Property<DateTime>("FechaModificacion")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("fecha_modificacion");
-
-                    b.Property<decimal>("IVA")
-                        .HasColumnType("decimal(5,2)")
-                        .HasColumnName("iva");
 
                     b.Property<decimal>("Precio")
                         .HasColumnType("decimal(18,2)")
