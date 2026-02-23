@@ -10,5 +10,6 @@ namespace FacturacionVERIFACTU.Web.Services
         Task<string?> GetTokenAsync();
         Task<UserInfo?> GetCurrentUserAsync();
         Task<bool> IsAuthenticatedAsync();
+        Task<LoginResponse> RegisterAsync(RegisterRequest request);
     }
 }
