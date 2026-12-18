@@ -51,7 +51,8 @@ namespace FacturacionVERIFACTU.API.Data.Services
                 .Where(l => !(l.ArticuloId == null && string.IsNullOrWhiteSpace(l.Descripcion)))
                 .ToList();
 
-
+            if (!lineasFiltradas.Any())
+                throw new InvalidOperationException("El presupuesto debe tener al menos una línea");
 
             // Validar productos
             var lineasProductoIds = lineasFiltradas
@@ -570,7 +571,7 @@ namespace FacturacionVERIFACTU.API.Data.Services
             {
                 { "Borrador", new List<string> { "Enviado" } },
                 { "Enviado", new List<string> { "Aceptado", "Rechazado", "Borrador" } },
-                { "Aceptado", new List<string>() }, // Estado final
+                { "Aceptado", new List<string> { "Facturado" } },
                 { "Rechazado", new List<string> { "Borrador" } },  // Permite volver a Borrador
                 {"Facturado", new List<string>() }
             };

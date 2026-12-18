@@ -1,4 +1,4 @@
-﻿## Ignorar carpetas de compilación
+## Ignorar carpetas de compilación
 **/bin/
 **/obj/
 **/.vs/
@@ -30,3 +30,8 @@
 ## Ignorar archivos de sistema
 Thumbs.db
 .DS_Store
+
+## Herramientas y temporales
+.temp-build/
+*.patch
+.claude/

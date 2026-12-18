@@ -22,10 +22,9 @@
             <i class="bi bi-plus-lg"></i> Nueva Serie
         </button>
     </div>
-</div>
 
-@* Filtro por tipo de documento *@
-<div class="notion-toolbar" style="border-bottom: 1px solid #edeceb; margin-bottom: 24px; gap: 8px; flex-wrap: wrap;">
+    @* Filtro por tipo de documento *@
+    <div class="notion-toolbar" style="border-bottom: 1px solid #edeceb; margin-bottom: 24px; gap: 8px; flex-wrap: wrap;">
     @foreach (var tipo in TiposDocumento)
     {
         <button class="@(filtroTipo == tipo.Key ? "btn-modern" : "btn-modern-secondary")"
@@ -141,6 +140,8 @@ else
     </div>
 }
 
+</div>
+
 @* ================================================================ *@
 @* MODAL — CREAR / EDITAR SERIE                                       *@
 @* ================================================================ *@
@@ -222,16 +223,19 @@ else
                         </div>
                     }
 
-                    <div class="notion-input-group" style="grid-column: span 2;">
-                        <label class="notion-label">Formato <span style="color:#eb5757">*</span></label>
-                        <input class="notion-input-modern"
-                               @bind="formSerie.Formato"
-                               maxlength="50"
-                               placeholder="{SERIE}-{NUMERO}/{EJERCICIO}" />
-                        <span style="font-size: 11px; color: #787774; margin-top: 2px;">
-                            Variables: <code>{SERIE}</code> · <code>{NUMERO}</code> · <code>{EJERCICIO}</code>
-                        </span>
-                    </div>
+                    @if (serieEditando == null)
+                    {
+                        <div class="notion-input-group" style="grid-column: span 2;">
+                            <label class="notion-label">Formato <span style="color:#eb5757">*</span></label>
+                            <input class="notion-input-modern"
+                                   @bind="formSerie.Formato"
+                                   maxlength="50"
+                                   placeholder="{SERIE}-{NUMERO}/{EJERCICIO}" />
+                            <span style="font-size: 11px; color: #787774; margin-top: 2px;">
+                                Variables: <code>{SERIE}</code> · <code>{NUMERO}</code> · <code>{EJERCICIO}</code>
+                            </span>
+                        </div>
+                    }
 
                     @if (serieEditando != null)
                     {

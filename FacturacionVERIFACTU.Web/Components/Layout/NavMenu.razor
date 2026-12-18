@@ -1,6 +1,5 @@
 ﻿@using FacturacionVERIFACTU.Web.Services
 @using FacturacionVERIFACTU.Web.Models.DTOs
-@using FacturacionVERIFACTU.Web.Services
 @inject IAuthService AuthService
 @inject NavigationManager Nav
 
@@ -12,20 +11,21 @@
 </div>
 
 <nav class="notion-nav-group">
-    <div class="nav-section-label">Menú Principal</div>
+
+    <div class="nav-section-label">Documentos</div>
 
     <NavLink class="nav-item-link" href="/" Match="NavLinkMatch.All">
         <i class="bi bi-grid-1x2"></i>
         <span>Dashboard</span>
     </NavLink>
-    
+
     <NavLink class="nav-item-link" href="/presupuestos">
         <i class="bi bi-file-earmark-text"></i>
         <span>Presupuestos</span>
     </NavLink>
 
     <NavLink class="nav-item-link" href="/albaranes">
-        <i class="bi bi-file-earmark-text"></i>
+        <i class="bi bi-truck"></i>
         <span>Albaranes</span>
     </NavLink>
 
@@ -34,7 +34,9 @@
         <span>Facturas</span>
     </NavLink>
 
-    <NavLink class="nav-item-link" href="/Clientes">
+    <div class="nav-section-label" style="margin-top: 8px;">Maestros</div>
+
+    <NavLink class="nav-item-link" href="/clientes">
         <i class="bi bi-people"></i>
         <span>Clientes</span>
     </NavLink>
@@ -43,6 +45,8 @@
         <i class="bi bi-archive"></i>
         <span>Productos</span>
     </NavLink>
+
+    <div class="nav-section-label" style="margin-top: 8px;">Configuración</div>
 
     <NavLink class="nav-item-link" href="/tipos-impuesto">
         <i class="bi bi-percent"></i>
@@ -54,15 +58,14 @@
         <span>Series de numeración</span>
     </NavLink>
 
-    <NavLink class="nav-item-link" href="/cierre-ejercicio">
-        <i class="bi bi-calendar-check"></i>
-        <span>Cierre Ejercicio</span>
-    </NavLink>
-
-
     <NavLink class="nav-item-link" href="/empresa">
         <i class="bi bi-building"></i>
         <span>Mi empresa</span>
+    </NavLink>
+
+    <NavLink class="nav-item-link" href="/cierre-ejercicio">
+        <i class="bi bi-calendar-check"></i>
+        <span>Cierre Ejercicio</span>
     </NavLink>
 
     <AuthorizeView Roles="Admin">
@@ -71,6 +74,7 @@
             <span>Usuarios</span>
         </NavLink>
     </AuthorizeView>
+
 </nav>
 
 <nav class="notion-nav-group logout-section">

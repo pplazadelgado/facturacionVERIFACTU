@@ -20,14 +20,14 @@ namespace FacturacionVERIFACTU.API.Data.Services
             _httpClient = httpClient;
             _logger = logger;
             _configuration = configuration;
-            _usarMock = _configuration.GetValue<bool>("VERIFACTU:UsarMock");
+            _usarMock = string.Equals(configuration["VERIFACTU:UsarMock"], "true", StringComparison.OrdinalIgnoreCase);
         }
 
         public async Task<ResultadoEnvio> EnviarFactura(Factura factura)
         {
             try
             {
-                _logger.LogInformation("Iniciando envio factura {Numero} a AEAT (Mock: UsarMock}",
+                _logger.LogInformation("Iniciando envio factura {Numero} a AEAT (Mock: {UsarMock})",
                     factura.Numero,
                     _usarMock);
 
@@ -118,39 +118,41 @@ namespace FacturacionVERIFACTU.API.Data.Services
 
         private string GenerarXmlVERIFACTU(Factura factura)
         {
-            // Construir XML según especificaciones AEAT VERIFACTU
+            XNamespace soapenv = "http://schemas.xmlsoap.org/soap/envelope/";
+            XNamespace veri    = "https://www2.agenciatributaria.gob.es/static_files/common/internet/dep/aplicaciones/es/aeat/burt/jdit/verifactu/ws/VeriFactuService.xsd";
+
             var xml = new XDocument(
                 new XDeclaration("1.0", "UTF-8", null),
-                new XElement("soapenv:Envelope",
-                    new XAttribute(XNamespace.Xmlns + "soapenv", "http://schemas.xmlsoap.org/soap/envelope/"),
-                    new XAttribute(XNamespace.Xmlns + "veri", "https://www2.agenciatributaria.gob.es/static_files/common/internet/dep/aplicaciones/es/aeat/burt/jdit/verifactu/ws/VeriFactuService.xsd"),
+                new XElement(soapenv + "Envelope",
+                    new XAttribute(XNamespace.Xmlns + "soapenv", soapenv.NamespaceName),
+                    new XAttribute(XNamespace.Xmlns + "veri",    veri.NamespaceName),
 
-                    new XElement("soapenv:Header"),
-                    new XElement("soapenv:Body",
-                        new XElement("veri:RegistroFactura",
-                            new XElement("veri:Cabecera",
-                                new XElement("veri:ObligadoEmision",
-                                    new XElement("veri:NIF", factura.Tenant.NIF ?? ""),
-                                    new XElement("veri:Nombre", factura.Tenant.Nombre ?? "")
+                    new XElement(soapenv + "Header"),
+                    new XElement(soapenv + "Body",
+                        new XElement(veri + "RegistroFactura",
+                            new XElement(veri + "Cabecera",
+                                new XElement(veri + "ObligadoEmision",
+                                    new XElement(veri + "NIF",    factura.Tenant.NIF    ?? ""),
+                                    new XElement(veri + "Nombre", factura.Tenant.Nombre ?? "")
                                 )
                             ),
-                            new XElement("veri:RegistroAlta",
-                                new XElement("veri:IDFactura",
-                                    new XElement("veri:NumSerieFactura", factura.Numero),
-                                    new XElement("veri:FechaExpedicion", factura.FechaEmision.ToString("dd-MM-yyyy"))
+                            new XElement(veri + "RegistroAlta",
+                                new XElement(veri + "IDFactura",
+                                    new XElement(veri + "NumSerieFactura", factura.Numero),
+                                    new XElement(veri + "FechaExpedicion", factura.FechaEmision.ToString("dd-MM-yyyy"))
                                 ),
-                                new XElement("veri:TipoFactura", factura.TipoFacturaVERIFACTU ?? "F1"),
-                                new XElement("veri:Destinatarios",
-                                    new XElement("veri:Destinatario",
-                                        new XElement("veri:NIF", factura.Cliente.NIF ?? ""),
-                                        new XElement("veri:Nombre", factura.Cliente.Nombre ?? "")
+                                new XElement(veri + "TipoFactura", factura.TipoFacturaVERIFACTU ?? "F1"),
+                                new XElement(veri + "Destinatarios",
+                                    new XElement(veri + "Destinatario",
+                                        new XElement(veri + "NIF",    factura.Cliente.NIF    ?? ""),
+                                        new XElement(veri + "Nombre", factura.Cliente.Nombre ?? "")
                                     )
                                 ),
-                                new XElement("veri:ImporteTotal", factura.Total.ToString("F2")),
-                                new XElement("veri:BaseImponible", factura.BaseImponible.ToString("F2")),
-                                new XElement("veri:CuotaIVA", factura.TotalIVA.ToString("F2")),
-                                new XElement("veri:Huella", factura.Huella ?? ""),
-                                new XElement("veri:HuellaAnterior", factura.HuellaAnterior ?? "")
+                                new XElement(veri + "ImporteTotal",   factura.Total.ToString("F2")),
+                                new XElement(veri + "BaseImponible",  factura.BaseImponible.ToString("F2")),
+                                new XElement(veri + "CuotaIVA",       factura.TotalIVA.ToString("F2")),
+                                new XElement(veri + "Huella",         factura.Huella        ?? ""),
+                                new XElement(veri + "HuellaAnterior", factura.HuellaAnterior ?? "")
                             )
                         )
                     )
